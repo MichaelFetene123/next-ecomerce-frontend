@@ -5,7 +5,6 @@ import {
   ShoppingBag,
   Users,
   CreditCard,
-  Settings,
   LucideIcon,
 } from 'lucide-react';
 
@@ -55,12 +54,6 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     href: '/admin/payments',
     icon: CreditCard,
     description: 'Chapa gateway transactions & payouts',
-  },
-  {
-    title: 'Settings',
-    href: '/admin/settings',
-    icon: Settings,
-    description: 'Store preferences & integrations',
   },
 ];
 
