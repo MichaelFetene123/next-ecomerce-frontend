@@ -10,7 +10,7 @@ export function useUser() {
       try {
         const response = await apiClient.get<{ data: User }>('/api/me');
         return response.data.data;
-      } catch (error) {
+      } catch {
         return null;
       }
     },

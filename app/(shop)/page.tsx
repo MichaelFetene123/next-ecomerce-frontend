@@ -13,7 +13,7 @@ import { useCartStore } from '@/hooks/use-cart';
 import { ProductCard } from '@/components/catalog/product-card';
 import { ProductGridSkeleton } from '@/components/skeletons/product-grid-skeleton';
 import { Product } from '@/types/catalog';
-import { ArrowLeft, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { ProductImage } from '@/types/catalog';
 import { cn, getImageUrl } from '@/lib/utils';
-import { Heart, PlayCircle } from 'lucide-react';
+import { Heart } from 'lucide-react';
 
 interface ImageGalleryProps {
   images: ProductImage[];
@@ -42,37 +42,30 @@ export const ImageGallery: React.FC<ImageGalleryProps> = ({ images, title }) => 
       </div>
 
       {/* Thumbnails */}
-      <div className="grid grid-cols-4 gap-3 sm:gap-4">
-        {galleryImages.slice(0, 3).map((img, idx) => (
-          <button
-            key={img.id || idx}
-            type="button"
-            onClick={() => setActiveIndex(idx)}
-            className={cn(
-              'aspect-square bg-muted rounded-lg overflow-hidden border transition-all cursor-pointer p-0',
-              activeIndex === idx
-                ? 'border-2 border-primary shadow-xs'
-                : 'border-border hover:border-foreground/40'
-            )}
-          >
-            <img
-              src={getImageUrl(img.path)}
-              alt={`${title} - thumbnail ${idx + 1}`}
-              className="object-cover w-full h-full"
-              loading="lazy"
-            />
-          </button>
-        ))}
-
-        {/* Mock Video Thumbnail */}
-        <button
-          type="button"
-          onClick={() => setActiveIndex(0)}
-          className="aspect-square bg-muted rounded-lg border border-border hover:border-foreground/40 transition-colors overflow-hidden flex items-center justify-center cursor-pointer group p-0"
-        >
-          <PlayCircle className="w-8 h-8 text-muted-foreground group-hover:text-foreground transition-colors" />
-        </button>
-      </div>
+      {galleryImages.length > 1 && (
+        <div className="grid grid-cols-4 gap-3 sm:gap-4">
+          {galleryImages.slice(0, 4).map((img, idx) => (
+            <button
+              key={img.id || idx}
+              type="button"
+              onClick={() => setActiveIndex(idx)}
+              className={cn(
+                'aspect-square bg-muted rounded-lg overflow-hidden border transition-all cursor-pointer p-0',
+                activeIndex === idx
+                  ? 'border-2 border-primary shadow-xs'
+                  : 'border-border hover:border-foreground/40'
+              )}
+            >
+              <img
+                src={getImageUrl(img.path)}
+                alt={`${title} - thumbnail ${idx + 1}`}
+                className="object-cover w-full h-full"
+                loading="lazy"
+              />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

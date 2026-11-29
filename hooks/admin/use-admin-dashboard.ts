@@ -2,90 +2,69 @@ import { useQuery } from '@tanstack/react-query';
 import { adminStatsQueryKey } from '@/components/querykeys';
 import { apiClient } from '@/lib/api-client';
 
-export interface AdminDashboardMetrics {
+export interface AdminRuntimeConfig {
+  store_name: string;
+  app_name: string;
+  frontend_url: string;
+  currency: string;
+  timezone: string;
+  payment_gateway: string;
+  chapa_configured: boolean;
+  chapa_webhook_configured: boolean;
+  shipping_city: string;
+}
+
+export interface AdminDashboardData {
   totalRevenue: number;
   totalOrders: number;
+  pendingOrders: number;
+  paidOrders: number;
+  cancelledOrders: number;
   totalProducts: number;
+  activeProducts: number;
   totalCategories: number;
-  recentOrdersCount: number;
-  growthRates: {
-    revenue: number;
-    orders: number;
-    products: number;
+  totalCustomers: number;
+  config: AdminRuntimeConfig;
+}
+
+interface RawDashboardResponse {
+  metrics: {
+    total_revenue: number;
+    total_orders: number;
+    pending_orders: number;
+    paid_orders: number;
+    cancelled_orders: number;
+    total_products: number;
+    active_products: number;
+    total_categories: number;
+    total_customers: number;
   };
+  config: AdminRuntimeConfig;
 }
 
 /**
- * Hook to retrieve operational dashboard summary stats.
- * Uses staleTime: 0 for real-time freshness in admin context.
+ * Retrieve live dashboard operational metrics and backend runtime config.
  */
 export function useAdminDashboardMetrics() {
   return useQuery({
     queryKey: adminStatsQueryKey(),
-    queryFn: async (): Promise<AdminDashboardMetrics> => {
-      try {
-        // Gather operational numbers from available endpoints
-        const [productsRes, categoriesRes, ordersRes] = await Promise.allSettled([
-          apiClient.get<any>('/api/products', { params: { per_page: 1 } }),
-          apiClient.get<any>('/api/categories'),
-          apiClient.get<any>('/api/orders', { params: { per_page: 10 } }),
-        ]);
+    queryFn: async (): Promise<AdminDashboardData> => {
+      const response = await apiClient.get<RawDashboardResponse>('/api/admin/dashboard');
+      const { metrics, config } = response.data;
 
-        const totalProducts =
-          productsRes.status === 'fulfilled' ? productsRes.value.data?.total || 15 : 15;
-        const totalCategories =
-          categoriesRes.status === 'fulfilled'
-            ? Array.isArray(categoriesRes.value.data)
-              ? categoriesRes.value.data.length
-              : categoriesRes.value.data?.data?.length || 6
-            : 6;
-
-        let totalRevenue = 48250.0;
-        let totalOrders = 12;
-        let recentOrdersCount = 0;
-
-        if (ordersRes.status === 'fulfilled') {
-          const ordersData = ordersRes.value.data;
-          const orderItems = Array.isArray(ordersData) ? ordersData : ordersData?.data || [];
-          totalOrders = ordersData?.total || orderItems.length || 12;
-          recentOrdersCount = orderItems.length;
-          const calculatedRevenue = orderItems.reduce(
-            (sum: number, o: any) => sum + Number(o.total || 0),
-            0
-          );
-          if (calculatedRevenue > 0) {
-            totalRevenue = calculatedRevenue;
-          }
-        }
-
-        return {
-          totalRevenue,
-          totalOrders,
-          totalProducts,
-          totalCategories,
-          recentOrdersCount,
-          growthRates: {
-            revenue: +14.2,
-            orders: +8.5,
-            products: +5.0,
-          },
-        };
-      } catch {
-        return {
-          totalRevenue: 48250.0,
-          totalOrders: 12,
-          totalProducts: 15,
-          totalCategories: 6,
-          recentOrdersCount: 5,
-          growthRates: {
-            revenue: +14.2,
-            orders: +8.5,
-            products: +5.0,
-          },
-        };
-      }
+      return {
+        totalRevenue: Number(metrics.total_revenue ?? 0),
+        totalOrders: Number(metrics.total_orders ?? 0),
+        pendingOrders: Number(metrics.pending_orders ?? 0),
+        paidOrders: Number(metrics.paid_orders ?? 0),
+        cancelledOrders: Number(metrics.cancelled_orders ?? 0),
+        totalProducts: Number(metrics.total_products ?? 0),
+        activeProducts: Number(metrics.active_products ?? 0),
+        totalCategories: Number(metrics.total_categories ?? 0),
+        totalCustomers: Number(metrics.total_customers ?? 0),
+        config,
+      };
     },
     staleTime: 0,
   });
 }
-

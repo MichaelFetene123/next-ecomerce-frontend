@@ -18,6 +18,7 @@ import {
   UpdateProductInput,
 } from '@/types/catalog';
 import { toast } from 'sonner';
+import { getApiErrorMessage } from '@/lib/utils';
 
 /**
  * Fetch paginated products list for administrative dashboard with filters & sorting.
@@ -136,9 +137,8 @@ export function useCreateProduct() {
       queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
       toast.success(`Product "${newProduct.title}" created successfully.`);
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to create product.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to create product.'));
     },
   });
 }
@@ -164,9 +164,8 @@ export function useUpdateProduct(id: number | string) {
       queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
       toast.success(`Product "${updatedProduct.title}" updated successfully.`);
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to update product.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update product.'));
     },
   });
 }
@@ -187,9 +186,8 @@ export function useDeleteProduct() {
       queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
       toast.success('Product deleted successfully.');
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to delete product.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to delete product.'));
     },
   });
 }
@@ -215,9 +213,8 @@ export function useToggleProductStatus() {
       queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
       toast.success(res.is_active ? 'Product published to store.' : 'Product set to draft.');
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to change status.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to change status.'));
     },
   });
 }
@@ -242,9 +239,8 @@ export function useToggleProductFeatured() {
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       toast.success(res.is_featured ? 'Marked as featured product.' : 'Removed from featured.');
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to toggle featured status.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to toggle featured status.'));
     },
   });
 }
@@ -275,9 +271,8 @@ export function useUpdateProductStock() {
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       toast.success(`Inventory updated to ${res.stock_quantity} units.`);
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to update stock quantity.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to update stock quantity.'));
     },
   });
 }
@@ -307,9 +302,8 @@ export function useUploadProductImages(productId: number | string) {
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       toast.success('Images uploaded successfully.');
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Image upload failed.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Image upload failed.'));
     },
   });
 }
@@ -330,9 +324,8 @@ export function useDeleteProductImage(productId: number | string) {
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       toast.success('Image removed.');
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to delete image.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to delete image.'));
     },
   });
 }
@@ -353,9 +346,8 @@ export function useReorderProductImages(productId: number | string) {
       queryClient.invalidateQueries({ queryKey: adminProductDetailQueryKey(productId) });
       toast.success('Images order updated.');
     },
-    onError: (error: any) => {
-      const msg = error?.response?.data?.message || 'Failed to reorder images.';
-      toast.error(msg);
+    onError: (error: unknown) => {
+      toast.error(getApiErrorMessage(error, 'Failed to reorder images.'));
     },
   });
 }

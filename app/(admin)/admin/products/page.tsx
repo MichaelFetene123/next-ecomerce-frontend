@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useAdminProducts } from '@/hooks/admin/products';
 import { useCategories } from '@/hooks/use-categories';
 import { AdminProductFilterParams, Product } from '@/types/catalog';
@@ -15,14 +14,12 @@ import {
 } from '@/components/admin/products';
 import { AdminTableSkeleton } from '@/components/skeletons/admin/admin-table-skeleton';
 import { Card } from '@/components/ui/card';
-import { Button, buttonVariants } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import {
   Package,
   Plus,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
 } from 'lucide-react';
 
 export default function AdminProductsPage() {

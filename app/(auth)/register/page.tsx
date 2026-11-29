@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
+import { getApiErrorMessage, getSafeRedirectPath } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
@@ -39,12 +40,13 @@ function RegisterForm() {
         password, 
         password_confirmation: passwordConfirmation 
       });
-      toast.success('Account created successfully! Please log in.');
+      toast.success('Account created successfully!');
       
-      const redirectParam = searchParams.get('redirect');
-      router.push(redirectParam ? `/login?redirect=${redirectParam}` : '/login');
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Registration failed');
+      const redirectUrl = getSafeRedirectPath(searchParams.get('redirect'), '/');
+      router.push(redirectUrl);
+      router.refresh();
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, 'Registration failed'));
     } finally {
       setIsLoading(false);
     }

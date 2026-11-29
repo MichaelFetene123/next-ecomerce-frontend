@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { AdminSidebar } from './admin-sidebar';
 import { AdminHeader } from './admin-header';
 import { AdminMobileNav } from './admin-mobile-nav';
@@ -10,33 +10,37 @@ interface AdminShellProps {
 }
 
 const SIDEBAR_STORAGE_KEY = 'wende_admin_sidebar_collapsed';
+const sidebarListeners = new Set<() => void>();
+
+function subscribeSidebar(callback: () => void) {
+  sidebarListeners.add(callback);
+  return () => sidebarListeners.delete(callback);
+}
+
+function getSidebarSnapshot(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 export function AdminShell({ children }: AdminShellProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const isCollapsed = useSyncExternalStore(
+    subscribeSidebar,
+    getSidebarSnapshot,
+    () => false
+  );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  // Restore sidebar collapse state from storage on client mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
-      if (saved !== null) {
-        setIsCollapsed(saved === 'true');
-      }
-    } catch {
-      // Storage unavailable or disabled
-    }
-  }, []);
-
   const handleToggleCollapse = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
+    try {
+      const next = !getSidebarSnapshot();
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      sidebarListeners.forEach((listener) => listener());
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   return (

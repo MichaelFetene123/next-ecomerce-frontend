@@ -1,20 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
-  DialogClose,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import { Product, CreateProductInput, UpdateProductInput } from '@/types/catalog';
 import { useCategories } from '@/hooks/use-categories';
 import {
@@ -30,11 +26,9 @@ import {
   Image as ImageIcon,
   Globe,
   Save,
-  X,
   AlertCircle,
   Tag,
   Check,
-  Sparkles,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -51,6 +45,25 @@ export function ProductFormDialog({
   product,
   onSuccess,
 }: ProductFormDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {open && (
+        <ProductFormDialogContent
+          key={product?.id ?? 'new'}
+          onOpenChange={onOpenChange}
+          product={product}
+          onSuccess={onSuccess}
+        />
+      )}
+    </Dialog>
+  );
+}
+
+function ProductFormDialogContent({
+  onOpenChange,
+  product,
+  onSuccess,
+}: Omit<ProductFormDialogProps, 'open'>) {
   const mode = product ? 'edit' : 'create';
   const { data: categories = [] } = useCategories();
   const { data: attributes = [] } = useAdminAttributes();
@@ -64,82 +77,42 @@ export function ProductFormDialog({
   const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'attributes' | 'images' | 'seo'>('general');
 
   // Basic Info
-  const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState('');
-  const [categoryId, setCategoryId] = useState<number | string>('');
-  const [description, setDescription] = useState('');
-  const [isActive, setIsActive] = useState<boolean>(true);
-  const [isFeatured, setIsFeatured] = useState<boolean>(false);
+  const [title, setTitle] = useState(product?.title ?? '');
+  const [slug, setSlug] = useState(product?.slug ?? '');
+  const [categoryId, setCategoryId] = useState<number | string>(product?.category_id ?? '');
+  const [description, setDescription] = useState(product?.description ?? '');
+  const [isActive, setIsActive] = useState<boolean>(product ? Boolean(product.is_active) : true);
+  const [isFeatured, setIsFeatured] = useState<boolean>(product ? Boolean(product.is_featured) : false);
 
   // Variant fields
-  const [sku, setSku] = useState('');
-  const [price, setPrice] = useState('');
-  const [compareAtPrice, setCompareAtPrice] = useState('');
-  const [stockQuantity, setStockQuantity] = useState('0');
-  const [weight, setWeight] = useState('');
+  const [sku, setSku] = useState(defaultVariant?.sku ?? '');
+  const [price, setPrice] = useState(defaultVariant?.price != null ? String(defaultVariant.price) : '');
+  const [compareAtPrice, setCompareAtPrice] = useState(
+    defaultVariant?.compare_at_price != null ? String(defaultVariant.compare_at_price) : ''
+  );
+  const [stockQuantity, setStockQuantity] = useState(
+    defaultVariant?.stock_quantity != null ? String(defaultVariant.stock_quantity) : '0'
+  );
+  const [weight, setWeight] = useState(defaultVariant?.weight != null ? String(defaultVariant.weight) : '');
 
   // Attributes selection (array of attribute_value IDs)
-  const [selectedAttributeValueIds, setSelectedAttributeValueIds] = useState<number[]>([]);
+  const [selectedAttributeValueIds, setSelectedAttributeValueIds] = useState<number[]>(() => {
+    const attrValIds: number[] = [];
+    defaultVariant?.attribute_values?.forEach((av) => {
+      if (av.id) attrValIds.push(av.id);
+    });
+    return attrValIds;
+  });
 
   // SEO
-  const [metaTitle, setMetaTitle] = useState('');
-  const [metaDescription, setMetaDescription] = useState('');
+  const [metaTitle, setMetaTitle] = useState(product?.meta_title ?? '');
+  const [metaDescription, setMetaDescription] = useState(product?.meta_description ?? '');
 
   // Staged files for create mode
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Reset or pre-populate form on open / product change
-  useEffect(() => {
-    if (open) {
-      setActiveTab('general');
-      setErrors({});
-      setStagedFiles([]);
-
-      if (product) {
-        // Edit mode pre-population
-        setTitle(product.title ?? '');
-        setSlug(product.slug ?? '');
-        setCategoryId(product.category_id ?? (categories[0]?.id || ''));
-        setDescription(product.description ?? '');
-        setIsActive(Boolean(product.is_active));
-        setIsFeatured(Boolean(product.is_featured));
-
-        const v = product.variants?.find((item) => item.is_default) || product.variants?.[0];
-        setSku(v?.sku ?? '');
-        setPrice(v?.price != null ? String(v.price) : '');
-        setCompareAtPrice(v?.compare_at_price != null ? String(v.compare_at_price) : '');
-        setStockQuantity(v?.stock_quantity != null ? String(v.stock_quantity) : '0');
-        setWeight(v?.weight != null ? String(v.weight) : '');
-
-        // Prepopulate attribute values
-        const attrValIds: number[] = [];
-        v?.attribute_values?.forEach((av) => {
-          if (av.id) attrValIds.push(av.id);
-        });
-        setSelectedAttributeValueIds(attrValIds);
-
-        setMetaTitle(product.meta_title ?? '');
-        setMetaDescription(product.meta_description ?? '');
-      } else {
-        // Create mode clean defaults
-        setTitle('');
-        setSlug('');
-        setCategoryId(categories[0]?.id || '');
-        setDescription('');
-        setIsActive(true);
-        setIsFeatured(false);
-        setSku('');
-        setPrice('');
-        setCompareAtPrice('');
-        setStockQuantity('0');
-        setWeight('');
-        setSelectedAttributeValueIds([]);
-        setMetaTitle('');
-        setMetaDescription('');
-      }
-    }
-  }, [open, product, categories]);
+  const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
 
   // Title auto-slug & auto-SKU in create mode
   const handleTitleChange = (val: string) => {
@@ -167,7 +140,7 @@ export function ProductFormDialog({
   const validate = () => {
     const errs: Record<string, string> = {};
     if (!title.trim()) errs.title = 'Product title is required.';
-    if (!categoryId) errs.category_id = 'Category selection is required.';
+    if (!effectiveCategoryId) errs.category_id = 'Category selection is required.';
     if (!sku.trim()) errs.sku = 'SKU is required.';
     if (!price || isNaN(Number(price)) || Number(price) < 0) {
       errs.price = 'Valid product price is required.';
@@ -194,7 +167,7 @@ export function ProductFormDialog({
       const payload: CreateProductInput = {
         title: title.trim(),
         slug: generatedSlug || undefined,
-        category_id: Number(categoryId),
+        category_id: Number(effectiveCategoryId),
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
@@ -220,7 +193,7 @@ export function ProductFormDialog({
       const payload: UpdateProductInput = {
         title: title.trim(),
         slug: slug.trim() || undefined,
-        category_id: Number(categoryId),
+        category_id: Number(effectiveCategoryId),
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
@@ -247,7 +220,6 @@ export function ProductFormDialog({
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl w-[95vw] sm:w-[90vw] max-h-[92vh] flex flex-col p-0 overflow-hidden rounded-2xl border-border bg-card">
         {/* Sticky Header */}
         <div className="px-6 py-4 border-b border-border bg-card shrink-0 flex items-center justify-between">
@@ -281,20 +253,22 @@ export function ProductFormDialog({
 
         {/* Tab Navigation Controls */}
         <div className="px-6 pt-3 pb-2 border-b border-border bg-muted/20 shrink-0 flex items-center gap-1.5 overflow-x-auto">
-          {[
-            { id: 'general', label: 'Basic Info', icon: Package },
-            { id: 'pricing', label: 'Pricing & Stock', icon: DollarSign },
-            { id: 'attributes', label: 'Attributes & Options', icon: Tag },
-            { id: 'images', label: 'Images & Media', icon: ImageIcon },
-            { id: 'seo', label: 'Visibility & SEO', icon: Globe },
-          ].map((tab) => {
+          {(
+            [
+              { id: 'general', label: 'Basic Info', icon: Package },
+              { id: 'pricing', label: 'Pricing & Stock', icon: DollarSign },
+              { id: 'attributes', label: 'Attributes & Options', icon: Tag },
+              { id: 'images', label: 'Images & Media', icon: ImageIcon },
+              { id: 'seo', label: 'Visibility & SEO', icon: Globe },
+            ] as const
+          ).map((tab) => {
             const Icon = tab.icon;
             const isSelected = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                   isSelected
                     ? 'bg-primary text-primary-foreground shadow-xs'
@@ -322,7 +296,7 @@ export function ProductFormDialog({
                     id="dialog_title"
                     value={title}
                     onChange={(e) => handleTitleChange(e.target.value)}
-                    placeholder="e.g. MacBook Pro 16 M3 Max"
+                    placeholder="e.g. Botanical Radiance Body Oil"
                     className={`h-9 text-xs ${errors.title ? 'border-destructive' : ''}`}
                   />
                   {errors.title && (
@@ -338,7 +312,7 @@ export function ProductFormDialog({
                   </Label>
                   <select
                     id="dialog_category"
-                    value={String(categoryId)}
+                    value={String(effectiveCategoryId)}
                     onChange={(e) => setCategoryId(e.target.value)}
                     className="w-full h-9 px-3 py-1 text-xs rounded-lg border border-input bg-background text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
                   >
@@ -584,7 +558,7 @@ export function ProductFormDialog({
                     id="dialog_meta_title"
                     value={metaTitle}
                     onChange={(e) => setMetaTitle(e.target.value)}
-                    placeholder="e.g. MacBook Pro 16 M3 Max - High Performance Laptop"
+                    placeholder="e.g. Botanical Radiance Body Oil - Wende Cosmetics"
                     maxLength={255}
                     className="h-9 text-xs"
                   />
@@ -646,7 +620,6 @@ export function ProductFormDialog({
           </Button>
         </div>
       </DialogContent>
-    </Dialog>
   );
 }
 

@@ -4,12 +4,10 @@ import { Metadata } from 'next';
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import {
-  ShieldCheck,
   Sparkles,
   Truck,
   HeartHandshake,
   ArrowRight,
-  Store,
   CheckCircle2,
   Lock,
   Globe2,

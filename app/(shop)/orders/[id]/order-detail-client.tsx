@@ -3,9 +3,9 @@
 import React, { use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useOrders } from '@/hooks/use-orders'; 
+import { useOrderDetail } from '@/hooks/use-orders';
 import { useInitiateOrderPayment } from '@/hooks/use-checkout';
-import { formatCurrency, formatDate } from '@/lib/utils';
+import { formatCurrency, formatDate, getApiErrorMessage } from '@/lib/utils';
 import { Download, MapPin, CreditCard, Loader2, ArrowRight } from 'lucide-react';
 import { OrderDetailSkeleton } from '@/components/skeletons/order-detail-skeleton';
 import { BackButton } from '@/components/ui/back-button';
@@ -14,10 +14,8 @@ import { toast } from 'sonner';
 export function OrderDetailClient({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const { id } = use(params);
-  const orderId = Number(id);
-  
-  const { data: response, isLoading } = useOrders();
-  const order = response?.data?.find(o => o.id === orderId);
+
+  const { data: order, isLoading } = useOrderDetail(id);
   const { mutateAsync: initiatePayment, isPending: isPaying } = useInitiateOrderPayment();
 
   const handlePayNow = async () => {
@@ -26,8 +24,8 @@ export function OrderDetailClient({ params }: { params: Promise<{ id: string }> 
       await initiatePayment({
         orderNumber: order.order_number,
       });
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Failed to initialize payment');
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, 'Failed to initialize payment'));
     }
   };
 
@@ -65,7 +63,7 @@ export function OrderDetailClient({ params }: { params: Promise<{ id: string }> 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Order #ORD-{order.id}</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight">Order #{order.order_number}</h1>
             <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${
               order.status === 'completed' || order.status === 'paid'
                 ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -139,7 +137,9 @@ export function OrderDetailClient({ params }: { params: Promise<{ id: string }> 
             <div className="p-6 bg-card border-t border-border flex flex-col items-end gap-3">
               <div className="flex justify-between w-full max-w-60 text-[13px] text-muted-foreground">
                 <span>Subtotal</span>
-                <span className="font-medium text-foreground">{formatCurrency(order.total)}</span>
+                <span className="font-medium text-foreground">
+                  {formatCurrency(order.subtotal ?? order.total, order.currency || 'ETB')}
+                </span>
               </div>
               <div className="flex justify-between w-full max-w-60 text-[13px] text-muted-foreground">
                 <span>Shipping</span>
@@ -147,12 +147,14 @@ export function OrderDetailClient({ params }: { params: Promise<{ id: string }> 
               </div>
               <div className="flex justify-between w-full max-w-60 text-[13px] text-muted-foreground">
                 <span>Tax</span>
-                <span className="font-medium text-foreground">{formatCurrency(0)}</span>
+                <span className="font-medium text-foreground">{formatCurrency(0, order.currency || 'ETB')}</span>
               </div>
               <div className="w-full max-w-60 border-t border-dashed border-border my-1" />
               <div className="flex justify-between w-full max-w-60">
                 <span className="font-bold text-[15px] text-foreground">Total</span>
-                <span className="font-bold text-[17px] text-foreground">{formatCurrency(order.total)}</span>
+                <span className="font-bold text-[17px] text-foreground">
+                  {formatCurrency(order.total, order.currency || 'ETB')}
+                </span>
               </div>
             </div>
           </div>
@@ -167,11 +169,24 @@ export function OrderDetailClient({ params }: { params: Promise<{ id: string }> 
               </div>
               <h3 className="font-bold text-[15px] text-foreground">Delivery Address</h3>
             </div>
-            <div className="text-[13px] text-muted-foreground leading-relaxed">
-              <p className="font-semibold text-foreground mb-1">Corporate Office</p>
-              <p>Address ID: {order.billing_address_id}</p>
-              <p>Addis Ababa, Ethiopia</p>
-            </div>
+            {order.billing_address ? (
+              <div className="text-[13px] text-muted-foreground leading-relaxed space-y-0.5">
+                <p className="font-semibold text-foreground">{order.billing_address.full_name}</p>
+                <p>{order.billing_address.line1}</p>
+                {order.billing_address.line2 && <p>{order.billing_address.line2}</p>}
+                <p>{order.billing_address.city || 'Ethiopia / Arba Minch'}</p>
+                {(order.billing_address.phone || order.billing_address.phone2) && (
+                  <p className="pt-1 text-xs">
+                    {[order.billing_address.phone, order.billing_address.phone2].filter(Boolean).join(' / ')}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="text-[13px] text-muted-foreground leading-relaxed">
+                <p>Ethiopia / Arba Minch</p>
+                {order.billing_address_id && <p className="text-xs">Address Reference #{order.billing_address_id}</p>}
+              </div>
+            )}
           </div>
 
           <div className="bg-card border border-border rounded-xl p-5 shadow-none">
@@ -182,13 +197,15 @@ export function OrderDetailClient({ params }: { params: Promise<{ id: string }> 
               <h3 className="font-bold text-[15px] text-foreground">Payment Method</h3>
             </div>
             <div className="text-[13px] text-muted-foreground leading-relaxed">
-              <p className="font-semibold text-foreground mb-1 capitalize">{order.payment_gateway || 'Chapa'}</p>
-              <p>Secure local payment via Chapa integration.</p>
+              <p className="font-semibold text-foreground mb-1 capitalize">
+                {order.payments?.[0]?.channel || order.payment?.channel || order.payment_gateway || 'Chapa'}
+              </p>
+              <p>Secure payment via Chapa gateway.</p>
             </div>
           </div>
 
           <div className="bg-card border border-border rounded-xl p-5 shadow-none">
-            <h3 className="font-bold text-[15px] text-foreground mb-4">Tracking Timeline</h3>
+            <h3 className="font-bold text-[15px] text-foreground mb-4">Order Status Timeline</h3>
             <div className="relative border-l border-border ml-2 pl-4 space-y-6">
               <div className="relative">
                 <div className="absolute -left-5.25 top-1 w-2.5 h-2.5 rounded-full bg-emerald-500" />
@@ -196,18 +213,49 @@ export function OrderDetailClient({ params }: { params: Promise<{ id: string }> 
                 <p className="text-[11px] text-muted-foreground">{formatDate(order.created_at)}</p>
               </div>
               <div className="relative">
-                <div className="absolute -left-5.25 top-1 w-2.5 h-2.5 rounded-full bg-secondary" />
-                <p className="text-[13px] font-bold text-foreground">Processing</p>
-                <p className="text-[11px] text-muted-foreground">We are preparing your items.</p>
+                <div
+                  className={`absolute -left-5.25 top-1 w-2.5 h-2.5 rounded-full ${
+                    order.status === 'paid' || order.status === 'completed'
+                      ? 'bg-emerald-500'
+                      : order.status === 'failed' || order.status === 'cancelled'
+                      ? 'bg-destructive'
+                      : 'bg-amber-500'
+                  }`}
+                />
+                <p className="text-[13px] font-bold text-foreground">
+                  {order.status === 'paid' || order.status === 'completed'
+                    ? 'Payment Confirmed'
+                    : order.status === 'failed'
+                    ? 'Payment Failed'
+                    : order.status === 'cancelled'
+                    ? 'Order Cancelled'
+                    : 'Awaiting Payment'}
+                </p>
+                <p className="text-[11px] text-muted-foreground">
+                  {order.paid_at
+                    ? formatDate(order.paid_at)
+                    : order.status === 'pending'
+                    ? 'Complete checkout with Chapa to confirm your order.'
+                    : 'Status updated.'}
+                </p>
               </div>
-              <div className="relative">
-                <div className="absolute -left-5.25 top-1 w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
-                <p className="text-[13px] font-medium text-muted-foreground">Shipped</p>
-              </div>
-              <div className="relative">
-                <div className="absolute -left-5.25 top-1 w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
-                <p className="text-[13px] font-medium text-muted-foreground">Delivered</p>
-              </div>
+              {(order.status === 'paid' || order.status === 'completed') && (
+                <div className="relative">
+                  <div
+                    className={`absolute -left-5.25 top-1 w-2.5 h-2.5 rounded-full ${
+                      order.status === 'completed' ? 'bg-emerald-500' : 'bg-secondary'
+                    }`}
+                  />
+                  <p className="text-[13px] font-bold text-foreground">
+                    {order.status === 'completed' ? 'Delivered' : 'Preparing for Delivery'}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {order.status === 'completed'
+                      ? 'Order completed.'
+                      : 'Delivery within Arba Minch.'}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>

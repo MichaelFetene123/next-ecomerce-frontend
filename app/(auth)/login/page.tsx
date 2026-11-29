@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
+import { getApiErrorMessage, getSafeRedirectPath } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
@@ -34,10 +35,11 @@ function LoginForm() {
       await queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
       toast.success('Successfully logged in');
       
-      const redirectUrl = searchParams.get('redirect') || '/';
+      const redirectUrl = getSafeRedirectPath(searchParams.get('redirect'), '/');
       router.push(redirectUrl);
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Invalid credentials');
+      router.refresh();
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, 'Invalid credentials'));
     } finally {
       setIsLoading(false);
     }
@@ -56,7 +58,7 @@ function LoginForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="h-12" 
-              placeholder="you@company.com"
+              placeholder="you@example.com"
             />
           </div>
 
@@ -87,7 +89,7 @@ function LoginForm() {
         </form>
 
         <div className="mt-6 text-center text-sm text-muted-foreground">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link href="/register" className="font-medium text-primary dark:text-secondary hover:underline">
             Register here
           </Link>

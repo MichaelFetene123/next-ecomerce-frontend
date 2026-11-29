@@ -1,4 +1,6 @@
-import React, { useMemo, useState, useEffect } from 'react';
+'use client';
+
+import React, { useMemo, useState } from 'react';
 import { Product, ProductVariant } from '@/types/catalog';
 import { cn } from '@/lib/utils';
 import { Check } from 'lucide-react';
@@ -54,7 +56,7 @@ export const VariantMatrix: React.FC<VariantMatrixProps> = ({
   product,
   onVariantSelect,
 }) => {
-  const variants = product.variants || [];
+  const variants = useMemo(() => product.variants || [], [product.variants]);
 
   // Group attributes by name (e.g., Color -> [Red, Blue], Size -> [S, M])
   const attributes = useMemo(() => {
@@ -83,26 +85,28 @@ export const VariantMatrix: React.FC<VariantMatrixProps> = ({
     }));
   }, [variants]);
 
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
-
-  // Initialize with default variant if available
-  useEffect(() => {
+  const defaultOptions = useMemo(() => {
     const defaultVariant = variants.find((v) => v.is_default) || variants[0];
-    if (defaultVariant) {
-      const initialOptions: Record<string, string> = {};
-      defaultVariant.attribute_values?.forEach((attrVal) => {
-        if (attrVal.attribute?.name) {
-          initialOptions[attrVal.attribute.name] = attrVal.value;
-        }
-      });
-      setSelectedOptions(initialOptions);
-      onVariantSelect(defaultVariant);
-    }
-  }, [product]);
+    const initialOptions: Record<string, string> = {};
+    defaultVariant?.attribute_values?.forEach((attrVal) => {
+      if (attrVal.attribute?.name) {
+        initialOptions[attrVal.attribute.name] = attrVal.value;
+      }
+    });
+    return initialOptions;
+  }, [variants]);
+
+  const [overrideByProduct, setOverrideByProduct] = useState<{
+    productId: number;
+    options: Record<string, string>;
+  } | null>(null);
+
+  const selectedOptions =
+    overrideByProduct?.productId === product.id ? overrideByProduct.options : defaultOptions;
 
   const handleOptionSelect = (attrName: string, value: string) => {
     const newOptions = { ...selectedOptions, [attrName]: value };
-    setSelectedOptions(newOptions);
+    setOverrideByProduct({ productId: product.id, options: newOptions });
 
     // Find if a variant matches exactly these options
     const matchedVariant = variants.find((variant) => {

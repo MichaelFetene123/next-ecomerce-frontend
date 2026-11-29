@@ -5,7 +5,7 @@ import { useUser, useLogout } from '@/hooks/use-auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Shield, KeyRound, LogOut, Bell, CheckCircle2 } from 'lucide-react';
+import { Shield, LogOut, Bell, CheckCircle2 } from 'lucide-react';
 
 export default function AccountSettingsPage() {
   const { data: user } = useUser();

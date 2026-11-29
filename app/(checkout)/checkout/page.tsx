@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/hooks/use-cart';
 import { useCheckout } from '@/hooks/use-checkout';
 import { useAddresses, useCreateAddress } from '@/hooks/use-addresses';
+import { useIsMounted } from '@/hooks/use-mounted';
 import { AddressSelector } from '@/components/checkout/address-selector';
 import { PaymentMethodSelector } from '@/components/checkout/payment-methods';
 import { Lock, AlertCircle } from 'lucide-react';
@@ -21,8 +21,8 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { formatCurrency } from '@/lib/utils';
-import { PaymentGateway, Address } from '@/types/order';
+import { formatCurrency, getApiErrorMessage } from '@/lib/utils';
+import { PaymentGateway } from '@/types/order';
 import { toast } from 'sonner';
 import { AuthGuard } from '@/components/auth/auth-guard';
 import { CheckoutSkeleton } from '@/components/skeletons/checkout-skeleton';
@@ -39,17 +39,22 @@ export default function CheckoutPage() {
 }
 
 function CheckoutContent() {
-  const router = useRouter();
   const { items, subtotal, isHydrated } = useCartStore();
   const { mutateAsync: processCheckout, isPending } = useCheckout();
-  const { data: addresses = [], isLoading: isLoadingAddresses } = useAddresses();
+  const { data: addresses = [] } = useAddresses();
   const { mutateAsync: createAddress, isPending: isCreatingAddress } = useCreateAddress();
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsMounted();
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
   const [selectedGateway, setSelectedGateway] = useState<PaymentGateway>('chapa');
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Derive default address cleanly without effect state sync
+  const effectiveAddressId =
+    selectedAddressId && addresses.some((a) => a.id === selectedAddressId)
+      ? selectedAddressId
+      : addresses.find((a) => a.is_default)?.id ?? addresses[0]?.id ?? null;
 
   // New Address Form State
   const [newAddress, setNewAddress] = useState({
@@ -60,20 +65,6 @@ function CheckoutContent() {
     line2: '',
     city: 'Arba Minch',
   });
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Auto-select first or default address when loaded
-  useEffect(() => {
-    if (addresses.length > 0) {
-      const defaultAddr = addresses.find((a) => a.is_default) || addresses[0];
-      if (!selectedAddressId || !addresses.some((a) => a.id === selectedAddressId)) {
-        setSelectedAddressId(defaultAddr.id);
-      }
-    }
-  }, [addresses, selectedAddressId]);
 
   const handleCreateAddress = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,8 +94,8 @@ function CheckoutContent() {
         line2: '',
         city: 'Arba Minch',
       });
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Failed to save address');
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, 'Failed to save address'));
     }
   };
 
@@ -142,31 +133,32 @@ function CheckoutContent() {
     }
 
     // Validate address selection if user has addresses
-    if (addresses.length > 0 && !selectedAddressId) {
+    if (addresses.length > 0 && !effectiveAddressId) {
       toast.error('Please select a shipping address');
       return;
     }
 
     try {
       await processCheckout({
-        billing_address_id: selectedAddressId || undefined,
+        billing_address_id: effectiveAddressId || undefined,
         return_url: `${window.location.origin}/checkout/callback`,
         items: checkoutItems,
       });
       // The hook automatically redirects to the Chapa hosted checkout URL
-    } catch (err: any) {
-      const responseData = err?.response?.data;
-      const validationErrors = responseData?.errors;
+    } catch (err: unknown) {
+      const maybeResponse = (
+        err as { response?: { data?: { errors?: Record<string, string[] | string>; message?: string } } }
+      )?.response?.data;
+      const validationErrors = maybeResponse?.errors;
 
       if (validationErrors && typeof validationErrors === 'object') {
-        const errorMessages = Object.entries(validationErrors)
-          .map(([_, msgs]: [string, any]) => (Array.isArray(msgs) ? msgs.join(', ') : String(msgs)))
+        const errorMessages = Object.values(validationErrors)
+          .map((msgs) => (Array.isArray(msgs) ? msgs.join(', ') : String(msgs)))
           .join('\n');
         toast.error(errorMessages || 'Validation error. Please check your order details.');
         setErrorMessage(errorMessages);
       } else {
-        const errorMsg =
-          responseData?.message || err?.message || 'Payment initialization failed. Please try again.';
+        const errorMsg = getApiErrorMessage(err, 'Payment initialization failed. Please try again.');
         toast.error(errorMsg);
         setErrorMessage(errorMsg);
       }
@@ -212,7 +204,7 @@ function CheckoutContent() {
         <div className="lg:col-span-8 flex flex-col gap-6">
           <AddressSelector
             addresses={addresses}
-            selectedAddressId={selectedAddressId}
+            selectedAddressId={effectiveAddressId}
             onSelectAddress={setSelectedAddressId}
             onOpenAddModal={() => setIsAddingAddress(true)}
           />

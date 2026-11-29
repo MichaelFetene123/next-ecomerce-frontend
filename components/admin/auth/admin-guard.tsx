@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useUser } from '@/hooks/use-auth';
+import { useUser, useLogout } from '@/hooks/use-auth';
+import { useIsMounted } from '@/hooks/use-mounted';
 import { AdminPageSkeleton } from '@/components/skeletons/admin/admin-page-skeleton';
 import { ShieldAlert, ArrowLeft, LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useLogout } from '@/hooks/use-auth';
 
 interface AdminGuardProps {
   children: React.ReactNode;
@@ -20,11 +19,7 @@ export function AdminGuard({ children, fallback }: AdminGuardProps) {
   const pathname = usePathname();
   const { data: user, isLoading } = useUser();
   const { mutate: logout } = useLogout();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsMounted();
 
   useEffect(() => {
     if (mounted && !isLoading && !user) {

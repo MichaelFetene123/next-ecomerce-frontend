@@ -6,7 +6,7 @@ import { useAdminProduct } from '@/hooks/admin/products';
 import { ProductForm } from '@/components/admin/products';
 import { AdminPageSkeleton } from '@/components/skeletons/admin/admin-page-skeleton';
 import { Card } from '@/components/ui/card';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { AlertCircle, ArrowLeft } from 'lucide-react';

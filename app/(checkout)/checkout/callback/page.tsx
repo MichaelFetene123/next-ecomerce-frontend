@@ -7,6 +7,8 @@ import { Loader2, AlertCircle, RotateCcw, Package, CheckCircle2, HelpCircle } fr
 import { Button } from '@/components/ui/button';
 import { useVerifyPayment } from '@/hooks/use-checkout';
 import { useCartStore } from '@/hooks/use-cart';
+import { ApiError } from '@/lib/api-client';
+import { getApiErrorMessage } from '@/lib/utils';
 
 function CheckoutCallbackContent() {
   const router = useRouter();
@@ -100,16 +102,14 @@ function CheckoutCallbackContent() {
           // Status is still pending confirmation from Chapa
           setState('pending');
         }
-      } catch (err: any) {
-        if (err?.status === 404) {
+      } catch (err: unknown) {
+        if (err instanceof ApiError && err.status === 404) {
           // Neither URL, session, nor DB had an active pending order for this customer
           setState('missing');
         } else {
           setState('error');
           setErrorMessage(
-            err?.response?.data?.message ||
-              err?.message ||
-              'Unable to verify payment with the server.'
+            getApiErrorMessage(err, 'Unable to verify payment with the server.')
           );
         }
       }
@@ -146,12 +146,12 @@ function CheckoutCallbackContent() {
       } else {
         setState('pending');
       }
-    } catch (err: any) {
-      if (err?.status === 404) {
+    } catch (err: unknown) {
+      if (err instanceof ApiError && err.status === 404) {
         setState('missing');
       } else {
         setState('error');
-        setErrorMessage(err?.response?.data?.message || 'Verification inquiry failed.');
+        setErrorMessage(getApiErrorMessage(err, 'Verification inquiry failed.'));
       }
     }
   };

@@ -13,7 +13,7 @@ export interface Payment {
   currency: string;
   status: 'initiated' | 'success' | 'failed';
   channel: string | null;
-  webhook_payload: any | null;
+  webhook_payload: Record<string, unknown> | null;
   verified_at: string | null;
   created_at: string;
   updated_at: string;
@@ -51,6 +51,7 @@ export interface Order {
   items?: OrderItem[];
   billing_address?: Address;
   payment?: Payment;
+  payments?: Payment[];
 }
 
 export interface CheckoutPayload {

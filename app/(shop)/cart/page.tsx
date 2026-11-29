@@ -32,7 +32,7 @@ export default function CartPage() {
             <ShoppingBag className="w-16 h-16 text-muted-foreground/40 mb-4" />
             <h2 className="text-2xl font-bold text-foreground mb-2">Your cart is empty</h2>
             <p className="text-muted-foreground mb-8 max-w-md">
-              Looks like you haven't added any products to your cart yet. Explore our catalog to find premium corporate essentials.
+              Looks like you haven&apos;t added any products to your cart yet. Explore our catalog to discover botanical skincare and beauty essentials.
             </p>
             <Button 
               size="lg" 

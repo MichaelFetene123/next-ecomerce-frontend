@@ -2,7 +2,6 @@ import { describe, it, expect } from "bun:test";
 import {
   adminProductsQueryKey,
   adminProductDetailQueryKey,
-  ADMIN_QUERY_KEY,
 } from "@/components/querykeys";
 import { AdminProductFilterParams } from "@/types/catalog";
 

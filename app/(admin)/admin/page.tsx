@@ -4,52 +4,82 @@ import React from 'react';
 import Link from 'next/link';
 import { useAdminDashboardMetrics } from '@/hooks/admin/use-admin-dashboard';
 import { AdminStatsSkeleton } from '@/components/skeletons/admin/admin-stats-skeleton';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/utils';
 import {
   DollarSign,
   ShoppingBag,
   Package,
-  CreditCard,
+  Users,
   ChevronRight,
+  RefreshCw,
 } from 'lucide-react';
 import { ADMIN_NAV_ITEMS } from '@/components/admin/navigation/admin-nav-items';
 
 export default function AdminDashboardPage() {
-  const { data: metrics, isLoading } = useAdminDashboardMetrics();
+  const { data: metrics, isLoading, isError, refetch, isFetching } = useAdminDashboardMetrics();
 
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          Dashboard Overview
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Real-time business performance, order processing, and catalog status.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Dashboard Overview
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Real-time business performance, order processing, and catalog status.
+          </p>
+        </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="text-xs font-medium rounded-xl gap-1.5 self-start sm:self-auto"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+          <span>Refresh</span>
+        </Button>
       </div>
 
       {/* Metrics Row */}
       {isLoading ? (
         <AdminStatsSkeleton count={4} />
+      ) : isError ? (
+        <Card className="p-6 border-destructive/30 bg-destructive/5 rounded-xl flex items-center justify-between gap-4">
+          <div>
+            <h3 className="text-sm font-bold text-destructive">Failed to load dashboard metrics</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Could not retrieve live analytics from the backend API.
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => refetch()} className="text-xs rounded-xl">
+            Retry
+          </Button>
+        </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Revenue */}
-          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-3">
+          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Total Revenue</span>
+              <span className="text-xs font-medium text-muted-foreground">Paid Revenue</span>
               <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
             <div className="text-2xl font-bold tracking-tight text-foreground">
-              {formatCurrency(metrics?.totalRevenue ?? 0)}
+              {formatCurrency(metrics?.totalRevenue ?? 0, metrics?.config?.currency || 'ETB')}
             </div>
+            <p className="text-[11px] text-muted-foreground">
+              From {metrics?.paidOrders ?? 0} paid {(metrics?.paidOrders ?? 0) === 1 ? 'order' : 'orders'}
+            </p>
           </Card>
 
           {/* Orders */}
-          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-3">
+          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">Orders Placed</span>
               <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
@@ -59,32 +89,41 @@ export default function AdminDashboardPage() {
             <div className="text-2xl font-bold tracking-tight text-foreground">
               {metrics?.totalOrders ?? 0}
             </div>
+            <p className="text-[11px] text-muted-foreground">
+              {metrics?.pendingOrders ?? 0} pending payment
+            </p>
           </Card>
 
-          {/* Active Products */}
-          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-3">
+          {/* Active Catalog */}
+          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Active Catalog</span>
+              <span className="text-xs font-medium text-muted-foreground">Store Catalog</span>
               <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                 <Package className="w-4 h-4" />
               </div>
             </div>
             <div className="text-2xl font-bold tracking-tight text-foreground">
-              {metrics?.totalProducts ?? 0}
+              {metrics?.totalProducts ?? 0} Products
             </div>
+            <p className="text-[11px] text-muted-foreground">
+              {metrics?.activeProducts ?? 0} active · {metrics?.totalCategories ?? 0} categories
+            </p>
           </Card>
 
-          {/* Customers */}
-          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-3">
+          {/* Customers & Gateway */}
+          <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">Payment Gateways</span>
+              <span className="text-xs font-medium text-muted-foreground">Customers</span>
               <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                <CreditCard className="w-4 h-4" />
+                <Users className="w-4 h-4" />
               </div>
             </div>
             <div className="text-2xl font-bold tracking-tight text-foreground">
-              Chapa Active
+              {metrics?.totalCustomers ?? 0}
             </div>
+            <p className="text-[11px] text-muted-foreground">
+              Gateway: {metrics?.config?.chapa_configured ? 'Chapa Ready' : 'Chapa Unconfigured'}
+            </p>
           </Card>
         </div>
       )}

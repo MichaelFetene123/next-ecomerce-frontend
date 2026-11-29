@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { cn, formatCurrency, formatDate, getImageUrl } from '@/lib/utils';
+import { cn, formatCurrency, formatDate, getImageUrl, getSafeRedirectPath } from '@/lib/utils';
 
 describe('Utility Functions (lib/utils.ts)', () => {
   describe('cn (className merging)', () => {
@@ -62,9 +62,23 @@ describe('Utility Functions (lib/utils.ts)', () => {
       expect(getImageUrl(remoteUrl)).toBe(remoteUrl);
     });
 
-    it('prefixes backend storage path to relative paths', () => {
+    it('prefixes backend uploads path to relative paths and preserves storage paths', () => {
       const url = getImageUrl('products/item.jpg');
-      expect(url).toContain('/storage/products/item.jpg');
+      expect(url).toContain('/uploads/products/item.jpg');
+
+      const storageUrl = getImageUrl('/storage/products/legacy.jpg');
+      expect(storageUrl).toContain('/storage/products/legacy.jpg');
+    });
+  });
+
+  describe('getSafeRedirectPath', () => {
+    it('allows valid internal paths and blocks external or protocol-relative redirects', () => {
+      expect(getSafeRedirectPath('/checkout')).toBe('/checkout');
+      expect(getSafeRedirectPath('/orders/ORD-123?tab=summary')).toBe('/orders/ORD-123?tab=summary');
+      expect(getSafeRedirectPath('https://evil.example/phish')).toBe('/');
+      expect(getSafeRedirectPath('//evil.example')).toBe('/');
+      expect(getSafeRedirectPath('/\\evil.example')).toBe('/');
+      expect(getSafeRedirectPath(null, '/account')).toBe('/account');
     });
   });
 });

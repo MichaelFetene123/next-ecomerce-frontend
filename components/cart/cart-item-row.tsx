@@ -16,10 +16,18 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
   onRemove,
 }) => {
   const image = getImageUrl(item.product.images?.[0]?.path);
-  
-  // Try to find the exact variant they added if they selected options,
-  // or default to the first one to get price.
-  const price = item.product.variants?.[0]?.price || 0;
+
+  const activeVariant =
+    item.selectedVariant ||
+    (item.selectedVariantId
+      ? item.product.variants?.find((v) => v.id === item.selectedVariantId)
+      : undefined) ||
+    item.product.variants?.find((v) => v.is_default) ||
+    item.product.variants?.[0];
+
+  const price = activeVariant?.price ?? 0;
+  const maxStock = Number(activeVariant?.stock_quantity ?? 0);
+  const canIncrement = maxStock <= 0 || item.quantity < maxStock;
 
   return (
     <div className="flex items-center gap-4 py-4 border-b border-border last:border-0">
@@ -61,6 +69,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
             variant="ghost"
             size="icon"
             onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
+            aria-label="Decrease quantity"
             className="w-6 h-full rounded-none hover:bg-muted text-muted-foreground hover:text-foreground"
           >
             <Minus className="w-3 h-3" />
@@ -72,7 +81,9 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
             variant="ghost"
             size="icon"
             onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-            className="w-6 h-full rounded-none hover:bg-muted text-muted-foreground hover:text-foreground"
+            disabled={!canIncrement}
+            aria-label="Increase quantity"
+            className="w-6 h-full rounded-none hover:bg-muted text-muted-foreground hover:text-foreground disabled:opacity-40"
           >
             <Plus className="w-3 h-3" />
           </Button>

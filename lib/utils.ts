@@ -46,6 +46,49 @@ export function getImageUrl(path: string | undefined): string {
   return `${apiUrl}/uploads/${cleanPath}`;
 }
 
+/**
+ * Restrict post-authentication redirects to safe same-origin relative paths.
+ */
+export function getSafeRedirectPath(
+  target: string | null | undefined,
+  fallback = '/'
+): string {
+  if (!target) return fallback;
+  const trimmed = target.trim();
+  if (!trimmed.startsWith('/')) return fallback;
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return fallback;
+  if (/[\r\n]/.test(trimmed)) return fallback;
+  return trimmed;
+}
+
+/**
+ * Extract a user-facing error message from an unknown API / Axios error.
+ */
+export function getApiErrorMessage(err: unknown, fallback: string): string {
+  if (err && typeof err === 'object') {
+    const maybeAxios = err as {
+      response?: {
+        data?: {
+          message?: string;
+          errors?: Record<string, string[] | string>;
+        };
+      };
+      message?: string;
+    };
+    const validationErrors = maybeAxios.response?.data?.errors;
+    if (validationErrors) {
+      const first = Object.values(validationErrors).flat()[0];
+      if (typeof first === 'string' && first.trim()) return first;
+    }
+    const apiMessage = maybeAxios.response?.data?.message;
+    if (typeof apiMessage === 'string' && apiMessage.trim()) return apiMessage;
+    if (typeof maybeAxios.message === 'string' && maybeAxios.message.trim()) {
+      return maybeAxios.message;
+    }
+  }
+  return fallback;
+}
+
 export function slugify(text: string): string {
   return text
     .toString()

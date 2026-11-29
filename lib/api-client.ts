@@ -8,9 +8,9 @@ function getCookie(name: string) {
 
 export class ApiError extends Error {
   status: number;
-  response: any;
+  response: { data?: unknown };
 
-  constructor(message: string, status: number, response: any) {
+  constructor(message: string, status: number, response: { data?: unknown }) {
     super(message);
     this.status = status;
     this.response = response;
@@ -69,11 +69,11 @@ async function fetchClient<T>(
 }
 
 export const apiClient = {
-  get: <T>(url: string, config?: { params?: Record<string, any> }) => {
+  get: <T>(url: string, config?: { params?: object }) => {
     let finalUrl = url;
     if (config?.params) {
       const searchParams = new URLSearchParams();
-      Object.entries(config.params).forEach(([key, value]) => {
+      Object.entries(config.params as Record<string, unknown>).forEach(([key, value]) => {
         if (value !== undefined && value !== null) {
           searchParams.append(key, String(value));
         }
@@ -85,19 +85,19 @@ export const apiClient = {
     }
     return fetchClient<T>(finalUrl, { method: "GET" });
   },
-  post: <T>(url: string, data?: any) => {
+  post: <T>(url: string, data?: unknown) => {
     return fetchClient<T>(url, {
       method: "POST",
       body: data ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,
     });
   },
-  patch: <T>(url: string, data?: any) => {
+  patch: <T>(url: string, data?: unknown) => {
     return fetchClient<T>(url, {
       method: "PATCH",
       body: data ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,
     });
   },
-  put: <T>(url: string, data?: any) => {
+  put: <T>(url: string, data?: unknown) => {
     return fetchClient<T>(url, {
       method: "PUT",
       body: data ? (data instanceof FormData ? data : JSON.stringify(data)) : undefined,

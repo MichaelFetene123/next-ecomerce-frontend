@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import Link from 'next/link';
 import { Product } from '@/types/catalog';
 import { formatCurrency, getImageUrl } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +22,6 @@ import {
   Trash2,
   Star,
   Package,
-  Layers,
   ArrowUpDown,
 } from 'lucide-react';
 

@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
         source: "/storage/:path*",
         destination: `${apiUrl}/storage/:path*`,
       },
+      {
+        source: "/uploads/:path*",
+        destination: `${apiUrl}/uploads/:path*`,
+      },
     ];
   },
 };

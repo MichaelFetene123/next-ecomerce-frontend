@@ -4,7 +4,6 @@ import { formatCurrency, getImageUrl } from '@/lib/utils';
 import { Plus } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 
 interface ProductCardProps {
   product: Product;
@@ -22,7 +21,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const price = defaultVariant?.price || 0;
   const stock = defaultVariant?.stock_quantity || 0;
 
-  const isOutOfStock = stock === 0;
+  const isOutOfStock = stock <= 0;
   const isLowStock = stock > 0 && stock <= 5;
   const stockStatus = isOutOfStock
     ? 'OUT OF STOCK'

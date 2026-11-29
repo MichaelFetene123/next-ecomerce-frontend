@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, Loader2, CreditCard } from 'lucide-react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';

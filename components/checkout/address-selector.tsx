@@ -2,7 +2,6 @@ import React from 'react';
 import { Address } from '@/types/order';
 import { CheckCircle2, Plus } from 'lucide-react';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 

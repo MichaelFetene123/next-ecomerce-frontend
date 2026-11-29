@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, use } from 'react';
+import React, { useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useProduct } from '@/hooks/use-product';
@@ -18,13 +18,13 @@ import { toast } from 'sonner';
 export function ProductDetailClient({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = use(params);
   const router = useRouter();
-  const { data: product, isLoading } = useProduct(slug);
+  const { data: product, isLoading, isError } = useProduct(slug);
   const { addItem, updateQuantity, items } = useCartStore();
   
   const requireAuth = useRequireAuth();
   
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
-  const [quantity, setQuantity] = useState(1);
+  const [quantityOverride, setQuantityOverride] = useState<{ key: string; value: number } | null>(null);
   const [openAccordion, setOpenAccordion] = useState<string | null>('specifications');
 
   const activeVariant = selectedVariant || product?.variants?.find((v) => v.is_default) || product?.variants?.[0] || null;
@@ -34,10 +34,10 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
   const isOutOfStock = currentStock <= 0;
 
   const selectedColor = activeVariant?.attribute_values?.find(
-    (o: any) => o.attribute?.name?.toLowerCase() === 'color' || o.attribute?.slug?.toLowerCase() === 'color'
+    (o) => o.attribute?.name?.toLowerCase() === 'color' || o.attribute?.slug?.toLowerCase() === 'color'
   )?.value;
   const selectedSize = activeVariant?.attribute_values?.find(
-    (o: any) => o.attribute?.name?.toLowerCase() === 'size' || o.attribute?.slug?.toLowerCase() === 'size'
+    (o) => o.attribute?.name?.toLowerCase() === 'size' || o.attribute?.slug?.toLowerCase() === 'size'
   )?.value;
 
   const existingCartItem = items.find((item) => {
@@ -47,13 +47,10 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
     return itemColor === (selectedColor || undefined) && itemSize === (selectedSize || undefined);
   });
 
-  useEffect(() => {
-    if (existingCartItem) {
-      setQuantity(existingCartItem.quantity);
-    } else {
-      setQuantity(1);
-    }
-  }, [existingCartItem?.id, existingCartItem?.quantity, activeVariant?.id]);
+  const selectionKey = `${existingCartItem?.id ?? 'none'}-${activeVariant?.id ?? 'none'}`;
+  const quantity =
+    quantityOverride?.key === selectionKey ? quantityOverride.value : (existingCartItem?.quantity ?? 1);
+  const setQuantity = (value: number) => setQuantityOverride({ key: selectionKey, value });
 
   const handleQuantityChange = (newQty: number) => {
     const maxStock = currentStock > 0 ? currentStock : 99;
@@ -109,10 +106,28 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
     setOpenAccordion(openAccordion === section ? null : section);
   };
 
-  if (isLoading || !product) {
+  if (isLoading) {
     return (
       <div className="w-full" suppressHydrationWarning>
         <ProductDetailSkeleton />
+      </div>
+    );
+  }
+
+  if (isError || !product) {
+    return (
+      <div className="w-full py-16 text-center space-y-4">
+        <BackButton fallbackHref="/products" />
+        <h1 className="text-2xl font-bold text-foreground">Product Not Found</h1>
+        <p className="text-sm text-muted-foreground max-w-md mx-auto">
+          The product you are looking for may have been removed or is currently unavailable.
+        </p>
+        <Link
+          href="/products"
+          className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
+        >
+          Browse Catalog
+        </Link>
       </div>
     );
   }
@@ -179,9 +194,9 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
           {/* Variant Matrix */}
           {(product.variants?.length || 0) > 0 && (
             <div className="mb-8">
-              <VariantMatrix 
-                product={product as any} 
-                onVariantSelect={setSelectedVariant as any} 
+              <VariantMatrix
+                product={product}
+                onVariantSelect={setSelectedVariant}
               />
             </div>
           )}
@@ -262,7 +277,7 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
               </button>
               {openAccordion === 'specifications' && (
                 <div className="pb-6 text-sm text-muted-foreground leading-relaxed prose prose-sm dark:prose-invert max-w-none">
-                  {product.description || 'Premium material and finish for high-durability and corporate use.'}
+                  {product.description || 'Pure botanical care formulated for daily skincare rituals and lasting radiance.'}
                 </div>
               )}
             </div>
@@ -278,8 +293,8 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
               </button>
               {openAccordion === 'shipping' && (
                 <div className="pb-6 text-sm text-muted-foreground leading-relaxed">
-                  Delivery within 2-3 business days. Free shipping on orders over 5,000 ETB.
-                  All items are securely packaged to prevent damage during transit.
+                  Complimentary local delivery across Arba Minch within 1-2 business days.
+                  All items are carefully sealed to preserve freshness during transit.
                 </div>
               )}
             </div>

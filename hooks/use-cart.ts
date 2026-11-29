@@ -103,9 +103,16 @@ export const cartStore = {
       return i.selectedColor === color && i.selectedSize === size;
     });
 
+    const maxStock = Number(variant?.stock_quantity ?? 0);
+    const clampQuantity = (desired: number) =>
+      maxStock > 0 ? Math.min(desired, maxStock) : desired;
+
     if (existingIndex > -1) {
       const newItems = [...state.items];
-      newItems[existingIndex].quantity += qty;
+      newItems[existingIndex] = {
+        ...newItems[existingIndex],
+        quantity: clampQuantity(newItems[existingIndex].quantity + qty),
+      };
       if (variantId && !newItems[existingIndex].selectedVariantId) {
         newItems[existingIndex].selectedVariantId = variantId;
         newItems[existingIndex].selectedVariant = variant;
@@ -119,7 +126,7 @@ export const cartStore = {
           {
             id: `cart-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
             product,
-            quantity: qty,
+            quantity: clampQuantity(qty),
             selectedColor: color,
             selectedSize: size,
             selectedVariantId: variantId,
@@ -139,7 +146,16 @@ export const cartStore = {
     }
     state = {
       ...state,
-      items: state.items.map((i) => (i.id === itemId ? { ...i, quantity: newQty } : i)),
+      items: state.items.map((i) => {
+        if (i.id !== itemId) return i;
+        const maxStock = Number(
+          i.selectedVariant?.stock_quantity ??
+            i.product.variants?.find((v) => v.id === i.selectedVariantId)?.stock_quantity ??
+            0
+        );
+        const boundedQty = maxStock > 0 ? Math.min(newQty, maxStock) : newQty;
+        return { ...i, quantity: boundedQty };
+      }),
     };
     notify();
   },
@@ -177,7 +193,7 @@ export function useCartStore() {
     const price = i.selectedVariant?.price ?? i.product.variants?.[0]?.price ?? 0;
     return sum + Number(price) * i.quantity;
   }, 0);
-  const shipping = storeState.items.length > 0 ? (subtotal > 2000 ? 0 : 150) : 0;
+  const shipping = 0;
   const total = subtotal + shipping;
 
   return {

@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User, Palette, Settings, LogOut, Store } from 'lucide-react';
+import { User, Palette, Settings, LogOut } from 'lucide-react';
 import { useLogout, useUser } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';

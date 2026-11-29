@@ -1,7 +1,6 @@
 "use client";
 
 import React from 'react';
-import { Card } from '@/components/ui/card';
 import { AdminProductStats } from '@/types/catalog';
 import { Package, CheckCircle2, FileEdit, Star, AlertTriangle } from 'lucide-react';
 
@@ -26,7 +25,10 @@ export function ProductStatsCards({
       value: stats?.total ?? 0,
       icon: Package,
       color: 'text-primary bg-primary/10',
-      active: !currentFilter?.status || currentFilter.status === 'all' && (!currentFilter.featured || currentFilter.featured === 'all') && (!currentFilter.stock || currentFilter.stock === 'all'),
+      active:
+        (!currentFilter?.status || currentFilter.status === 'all') &&
+        (!currentFilter?.featured || currentFilter.featured === 'all') &&
+        (!currentFilter?.stock || currentFilter.stock === 'all'),
       onClick: () => onSelectQuickFilter?.({ status: 'all', featured: 'all', stock: 'all' }),
     },
     {

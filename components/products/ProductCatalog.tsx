@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useMemo, useState, useEffect } from 'react';
+import React, { Suspense, useMemo, useState } from 'react';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { useProducts } from '@/hooks/use-products';
 import { useCategories } from '@/hooks/use-categories';
@@ -59,13 +59,12 @@ function ProductCatalogInner() {
   const sortParam = (searchParams.get('sort') as SortOption) || 'featured';
   const pageParam = parseInt(searchParams.get('page') || '1', 10);
 
-  const [searchInput, setSearchInput] = useState(searchParam);
+  const [draftSearch, setDraftSearch] = useState<{ syncedParam: string; value: string } | null>(null);
+  const searchInput = draftSearch?.syncedParam === searchParam ? draftSearch.value : searchParam;
+  const setSearchInput = (value: string) => setDraftSearch({ syncedParam: searchParam, value });
 
-  useEffect(() => {
-    setSearchInput(searchParam);
-  }, [searchParam]);
-
-  const { data: categories = [], isLoading: isLoadingCategories } = useCategories();
+  const { data: categoriesData, isLoading: isLoadingCategories } = useCategories();
+  const categories = categoriesData ?? [];
 
   // Helper to update URL search parameters while keeping state persistent
   const updateParams = (newParams: Record<string, string | number | undefined | null>) => {
@@ -81,7 +80,7 @@ function ProductCatalogInner() {
   };
 
   // Find active root category or active child category
-  const { activeCategory, activeParentCategory, isChildActive } = useMemo(() => {
+  const getCategoryMatch = () => {
     if (!categoryParam) {
       return { activeCategory: null, activeParentCategory: null, isChildActive: false };
     }
@@ -105,7 +104,9 @@ function ProductCatalogInner() {
     }
 
     return { activeCategory: null, activeParentCategory: null, isChildActive: false };
-  }, [categories, categoryParam]);
+  };
+
+  const { activeCategory, activeParentCategory, isChildActive } = getCategoryMatch();
 
   const {
     data: productsResponse,
@@ -118,7 +119,7 @@ function ProductCatalogInner() {
     per_page: 24,
   });
 
-  const rawProducts = productsResponse?.data || [];
+  const rawProducts = useMemo(() => productsResponse?.data ?? [], [productsResponse]);
   const pagination = {
     currentPage: productsResponse?.current_page || 1,
     lastPage: productsResponse?.last_page || 1,
@@ -127,20 +128,16 @@ function ProductCatalogInner() {
 
   // Sort products client-side for immediate responsive sorting
   const sortedProducts = useMemo(() => {
+    const getBasePrice = (p: Product) => {
+      const v = p.variants?.find((item) => item.is_default) || p.variants?.[0];
+      return Number(v?.price ?? 0);
+    };
     const list = [...rawProducts];
     if (sortParam === 'price-asc') {
-      return list.sort((a, b) => {
-        const priceA = a.variants?.[0]?.price ?? 0;
-        const priceB = b.variants?.[0]?.price ?? 0;
-        return priceA - priceB;
-      });
+      return list.sort((a, b) => getBasePrice(a) - getBasePrice(b));
     }
     if (sortParam === 'price-desc') {
-      return list.sort((a, b) => {
-        const priceA = a.variants?.[0]?.price ?? 0;
-        const priceB = b.variants?.[0]?.price ?? 0;
-        return priceB - priceA;
-      });
+      return list.sort((a, b) => getBasePrice(b) - getBasePrice(a));
     }
     if (sortParam === 'name-asc') {
       return list.sort((a, b) => a.title.localeCompare(b.title));
@@ -201,7 +198,7 @@ function ProductCatalogInner() {
     ? activeCategory.description
     : activeCategory
     ? `Browse our curated selection of high-grade ${activeCategory.name.toLowerCase()} essentials.`
-    : 'Explore our curated inventory of verified goods, premium textiles, and everyday essentials.';
+    : 'Explore our curated collection of botanical skincare, body care, and daily beauty essentials.';
 
   return (
     <div className="w-full space-y-8">

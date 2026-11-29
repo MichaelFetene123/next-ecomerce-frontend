@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useUser } from '@/hooks/use-auth';
+import { useIsMounted } from '@/hooks/use-mounted';
 import { Skeleton } from '@/components/ui/skeleton';
 
 /**
@@ -20,11 +21,7 @@ export function AuthGuard({
   const router = useRouter();
   const pathname = usePathname();
   const { data: user, isLoading } = useUser();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsMounted();
 
   useEffect(() => {
     if (mounted && !isLoading && !user) {

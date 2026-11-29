@@ -21,7 +21,6 @@ interface AdminSidebarProps {
 
 export function AdminSidebar({
   isCollapsed,
-  onToggleCollapse,
   className,
 }: AdminSidebarProps) {
   const pathname = usePathname();

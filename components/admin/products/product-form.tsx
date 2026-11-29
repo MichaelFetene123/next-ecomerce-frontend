@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Product, Category, CreateProductInput, UpdateProductInput } from '@/types/catalog';
+import { Product, CreateProductInput, UpdateProductInput } from '@/types/catalog';
 import { useCategories } from '@/hooks/use-categories';
 import { useCreateProduct, useUpdateProduct } from '@/hooks/admin/products';
 import { ImageManager } from './image-manager';
 import { slugify } from '@/lib/utils';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,7 +19,6 @@ import {
   Globe,
   Save,
   ArrowLeft,
-  Sparkles,
   AlertCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -73,12 +72,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Sync category default when loaded
-  useEffect(() => {
-    if (!categoryId && categories.length > 0) {
-      setCategoryId(categories[0].id);
-    }
-  }, [categories, categoryId]);
+  const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
 
   // Auto-generate slug and SKU from title if empty
   const handleTitleChange = (val: string) => {
@@ -100,7 +94,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
   const validate = () => {
     const errs: Record<string, string> = {};
     if (!title.trim()) errs.title = 'Product title is required.';
-    if (!categoryId) errs.category_id = 'Category selection is required.';
+    if (!effectiveCategoryId) errs.category_id = 'Category selection is required.';
     if (!sku.trim()) errs.sku = 'SKU is required.';
     if (!price || isNaN(Number(price)) || Number(price) < 0) {
       errs.price = 'Valid product price is required.';
@@ -127,7 +121,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
       const payload: CreateProductInput = {
         title: title.trim(),
         slug: generatedSlug || undefined,
-        category_id: Number(categoryId),
+        category_id: Number(effectiveCategoryId),
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
@@ -142,7 +136,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
       };
 
       try {
-        const created = await createMutation.mutateAsync(payload);
+        await createMutation.mutateAsync(payload);
         router.push('/admin/products');
       } catch {
         // Handled by mutation onError
@@ -151,7 +145,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
       const payload: UpdateProductInput = {
         title: title.trim(),
         slug: slug.trim() || undefined,
-        category_id: Number(categoryId),
+        category_id: Number(effectiveCategoryId),
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
@@ -231,19 +225,21 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
 
       {/* Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto">
-        {[
-          { id: 'general', label: 'Basic Info', icon: Package },
-          { id: 'pricing', label: 'Pricing & Inventory', icon: DollarSign },
-          { id: 'images', label: 'Images & Media', icon: ImageIcon },
-          { id: 'seo', label: 'Visibility & SEO', icon: Globe },
-        ].map((tab) => {
+        {(
+          [
+            { id: 'general', label: 'Basic Info', icon: Package },
+            { id: 'pricing', label: 'Pricing & Inventory', icon: DollarSign },
+            { id: 'images', label: 'Images & Media', icon: ImageIcon },
+            { id: 'seo', label: 'Visibility & SEO', icon: Globe },
+          ] as const
+        ).map((tab) => {
           const Icon = tab.icon;
           const isActiveTab = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id as any)}
+              onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors shrink-0 ${
                 isActiveTab
                   ? 'bg-primary text-primary-foreground shadow-xs'
@@ -270,7 +266,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
                   id="title"
                   value={title}
                   onChange={(e) => handleTitleChange(e.target.value)}
-                  placeholder="e.g. MacBook Pro 16 M3 Max"
+                  placeholder="e.g. Botanical Radiance Body Oil"
                   className={errors.title ? 'border-destructive' : ''}
                 />
                 {errors.title && (
@@ -314,7 +310,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
                 </Label>
                 <select
                   id="category"
-                  value={String(categoryId)}
+                  value={String(effectiveCategoryId)}
                   onChange={(e) => setCategoryId(e.target.value)}
                   className="w-full h-9 px-3 py-1 text-xs rounded-md border border-input bg-background text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
                 >
@@ -501,7 +497,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
               id="meta_title"
               value={metaTitle}
               onChange={(e) => setMetaTitle(e.target.value)}
-              placeholder="e.g. Premium MacBook Pro 16 M3 Max - Ethiopian Store"
+              placeholder="e.g. Botanical Radiance Body Oil - Wende Cosmetics"
               maxLength={255}
             />
             <p className="text-[11px] text-muted-foreground">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ProductImage } from '@/types/catalog';
 import { getImageUrl } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,7 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
-  ImageIcon,
   Loader2,
-  Check,
 } from 'lucide-react';
 
 interface ImageManagerProps {
@@ -40,6 +38,17 @@ export function ImageManager({
   const uploadMutation = useUploadProductImages(productId ?? 0);
   const deleteMutation = useDeleteProductImage(productId ?? 0);
   const reorderMutation = useReorderProductImages(productId ?? 0);
+
+  const stagedPreviewUrls = useMemo(
+    () => stagedFiles.map((file) => URL.createObjectURL(file)),
+    [stagedFiles]
+  );
+
+  useEffect(() => {
+    return () => {
+      stagedPreviewUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [stagedPreviewUrls]);
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -214,15 +223,13 @@ export function ImageManager({
             Staged Uploads ({stagedFiles.length})
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-            {stagedFiles.map((file, idx) => {
-              const previewUrl = URL.createObjectURL(file);
-              return (
+            {stagedFiles.map((file, idx) => (
                 <div
-                  key={idx}
+                  key={`${file.name}-${idx}`}
                   className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-card shadow-2xs"
                 >
                   <img
-                    src={previewUrl}
+                    src={stagedPreviewUrls[idx]}
                     alt={file.name}
                     className="w-full h-full object-cover"
                   />
@@ -237,8 +244,7 @@ export function ImageManager({
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              );
-            })}
+            ))}
           </div>
         </div>
       )}

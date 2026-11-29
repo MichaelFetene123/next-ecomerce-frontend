@@ -123,7 +123,6 @@ export const CheckoutHeader = () => {
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
-  const router = useRouter();
 
   const { data: currentUser, isLoading: isUserLoading } = useUser();
   const logoutMutation = useLogout();

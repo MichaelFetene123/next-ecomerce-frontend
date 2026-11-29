@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sun, Moon, Laptop, Check } from 'lucide-react';
+import { useIsMounted } from '@/hooks/use-mounted';
 import { cn } from '@/lib/utils';
 
 interface ThemeOption {
@@ -37,11 +38,7 @@ const themeOptions: ThemeOption[] = [
 
 export default function AppearancePage() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsMounted();
 
   return (
     <div className="space-y-6">
