@@ -7,6 +7,7 @@ import {
   ADMIN_NAV_ITEMS,
   AdminNavItem,
 } from '@/components/admin/navigation/admin-nav-items';
+import { AdminProfileMenu } from './admin-profile-menu';
 import { cn } from '@/lib/utils';
 import {
   Shield,
@@ -126,6 +127,17 @@ export function AdminSidebar({
           );
         })}
       </nav>
+
+      {/* Desktop Bottom Profile Menu */}
+      <div className="p-3 border-t border-sidebar-border shrink-0">
+        <AdminProfileMenu
+          isCollapsed={isCollapsed}
+          side={isCollapsed ? 'right' : 'top'}
+          align={isCollapsed ? 'end' : 'start'}
+          fullWidthTrigger={!isCollapsed}
+          showTextInTrigger
+        />
+      </div>
     </aside>
   );
 }
