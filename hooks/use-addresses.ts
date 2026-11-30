@@ -17,6 +17,7 @@ export function useAddresses() {
       }
       return [];
     },
+    staleTime: 0,
   });
 }
 

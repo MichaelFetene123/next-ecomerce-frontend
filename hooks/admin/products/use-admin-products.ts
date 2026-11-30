@@ -366,7 +366,7 @@ export function useAdminAttributes() {
       const response = await apiClient.get<{ data: Attribute[] }>('/api/admin/attributes');
       return response.data.data;
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
   });
 }
 

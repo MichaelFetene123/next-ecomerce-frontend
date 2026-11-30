@@ -20,7 +20,7 @@ export function useUser() {
       }
     },
     retry: false,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0,
   });
 }
 
@@ -84,10 +84,15 @@ export interface UpdatePasswordPayload {
 }
 
 export function useUpdatePassword(endpoint = '/api/account/password') {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: async (payload: UpdatePasswordPayload) => {
       const response = await apiClient.put<{ message: string }>(endpoint, payload);
       return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
     },
   });
 }

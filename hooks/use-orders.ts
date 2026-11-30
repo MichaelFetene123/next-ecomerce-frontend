@@ -13,7 +13,7 @@ export function useOrders(page: number = 1) {
       });
       return response.data;
     },
-    staleTime: 60 * 1000,
+    staleTime: 0,
   });
 }
 
@@ -29,5 +29,6 @@ export function useOrderDetail(orderNumber: string) {
       return payload as Order;
     },
     enabled: Boolean(orderNumber),
+    staleTime: 0,
   });
 }

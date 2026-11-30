@@ -67,7 +67,7 @@ export function useHomepageImages() {
       const response = await apiClient.get<HomepageImagesResponse>('/api/homepage-images');
       return response.data;
     },
-    staleTime: 60 * 1000,
+    staleTime: 0,
     refetchOnWindowFocus: true,
   });
 }
