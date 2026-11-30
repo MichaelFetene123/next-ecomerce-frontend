@@ -1,15 +1,11 @@
 "use client";
 
 import React from 'react';
-import Link from 'next/link';
 import { useAdminHomepageImages } from '@/hooks/admin/use-homepage-images';
 import { HomepageImageCard } from '@/components/admin/homepage/homepage-image-card';
 import { Card } from '@/components/ui/card';
-import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 import {
-  ExternalLink,
   Image as ImageIcon,
   LayoutTemplate,
 } from 'lucide-react';
@@ -24,27 +20,14 @@ export default function AdminHomepageImagesPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
-        <div className="space-y-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
-            <ImageIcon className="w-6 h-6 text-primary shrink-0" />
-            Homepage Images
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Upload, replace, and manage images and overlay text for the storefront Hero Banner and Essential Departments sections.
-          </p>
-        </div>
-
-        <Link
-          href="/"
-          className={cn(
-            buttonVariants({ variant: 'default', size: 'sm' }),
-            'gap-1.5 text-xs font-semibold h-9 self-start sm:self-auto'
-          )}
-        >
-          <ExternalLink className="w-3.5 h-3.5" />
-          View Homepage
-        </Link>
+      <div className="space-y-1 border-b border-border pb-5">
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
+          <ImageIcon className="w-6 h-6 text-primary shrink-0" />
+          Homepage Images
+        </h1>
+        <p className="text-xs sm:text-sm text-muted-foreground">
+          Upload, replace, and manage images and overlay text for the storefront Hero Banner and Essential Departments sections.
+        </p>
       </div>
 
       {isLoading ? (
