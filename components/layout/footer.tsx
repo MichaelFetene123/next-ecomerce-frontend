@@ -156,15 +156,6 @@ export const Footer: React.FC = () => {
                   About Wende Cosmetics
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/admin"
-                  prefetch={false}
-                  className="hover:text-white hover:underline transition-colors"
-                >
-                  Admin
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
