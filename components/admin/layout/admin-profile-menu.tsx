@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 import {
   LogOut,
   User as UserIcon,
-  Store,
   ChevronDown,
   ChevronsUpDown,
 } from 'lucide-react';
@@ -126,14 +125,6 @@ export function AdminProfileMenu({
           >
             <UserIcon className="w-4 h-4 text-muted-foreground" />
             <span>My account</span>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem
-            render={<Link href="/" target="_blank" rel="noopener noreferrer" />}
-            className="flex items-center gap-2.5 py-2 px-2.5 text-xs font-medium cursor-pointer"
-          >
-            <Store className="w-4 h-4 text-muted-foreground" />
-            <span>View Wende Cosmetics</span>
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
