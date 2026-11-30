@@ -19,7 +19,7 @@ export const DEFAULT_HOMEPAGE_SLOTS: Record<
   Omit<ResolvedHomepageSlot, 'src'> & { src: string }
 > = {
   hero: {
-    src: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1600&auto=format&fit=crop&q=85',
+    src: getImageUrl('uploads/homepage/hero-banner.jpg'),
     alt: 'Luminous Botanical Skincare & Luxury Beauty Atelier',
     eyebrow: 'Pure Botanical Science • Crafted For Every Woman',
     title: 'EMBRACE THE ART OF\nTIMELESS BEAUTY',
@@ -29,7 +29,7 @@ export const DEFAULT_HOMEPAGE_SLOTS: Record<
     secondaryCtaLabel: 'Beauty Lookbook',
   },
   department_skincare: {
-    src: 'https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=1000&auto=format&fit=crop&q=85',
+    src: getImageUrl('uploads/homepage/department-skincare.jpg'),
     alt: 'SKINCARE & COSMETICS',
     eyebrow: 'CELLULAR RADIANCE',
     title: 'SKINCARE & COSMETICS',
@@ -39,7 +39,7 @@ export const DEFAULT_HOMEPAGE_SLOTS: Record<
     secondaryCtaLabel: '',
   },
   department_perfumes: {
-    src: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=1000&auto=format&fit=crop&q=85',
+    src: getImageUrl('uploads/homepage/department-perfumes.jpg'),
     alt: 'PERFUMES & FRAGRANCES',
     eyebrow: 'ARTISANAL SILLAGE',
     title: 'PERFUMES & FRAGRANCES',
@@ -49,7 +49,7 @@ export const DEFAULT_HOMEPAGE_SLOTS: Record<
     secondaryCtaLabel: '',
   },
   department_intimates: {
-    src: 'https://images.unsplash.com/photo-1516762689617-e1cffcef479d?w=1000&auto=format&fit=crop&q=85',
+    src: getImageUrl('uploads/homepage/department-intimates.jpg'),
     alt: 'BRAS & INTIMATES',
     eyebrow: 'SECOND-SKIN COMFORT',
     title: 'BRAS & INTIMATES',

@@ -93,7 +93,9 @@ function AddressFormContent({
 
         <div className="grid gap-3.5 py-4">
           <div className="space-y-1.5">
-            <Label htmlFor="addr_full_name">Full Name *</Label>
+            <Label htmlFor="addr_full_name">
+              Full Name <span className="text-destructive">*</span>
+            </Label>
             <Input
               id="addr_full_name"
               value={formState.full_name}
@@ -104,7 +106,9 @@ function AddressFormContent({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="addr_phone">Phone Number 1 *</Label>
+            <Label htmlFor="addr_phone">
+              Phone Number 1 <span className="text-destructive">*</span>
+            </Label>
             <Input
               id="addr_phone"
               value={formState.phone}
@@ -125,7 +129,9 @@ function AddressFormContent({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="addr_line1">Address Line 1 *</Label>
+            <Label htmlFor="addr_line1">
+              Address Line 1 <span className="text-destructive">*</span>
+            </Label>
             <Input
               id="addr_line1"
               value={formState.line1}

@@ -107,7 +107,9 @@ function CategoryFormDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div className="space-y-1.5">
-            <Label htmlFor="cat_name">Category Name *</Label>
+            <Label htmlFor="cat_name">
+              Category Name <span className="text-destructive">*</span>
+            </Label>
             <Input
               id="cat_name"
               required

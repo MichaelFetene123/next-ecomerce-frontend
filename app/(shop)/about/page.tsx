@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { cn } from '@/lib/utils';
+import { cn, getImageUrl } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import {
   Leaf,
@@ -76,7 +76,7 @@ export default function AboutPage() {
       <section className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#12071d] text-white shadow-2xl">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=1600&auto=format&fit=crop&q=85"
+            src={getImageUrl('uploads/homepage/hero-banner.jpg')}
             alt="Wende Cosmetics beauty atelier"
             className="w-full h-full object-cover object-center opacity-30 filter brightness-75 scale-105 transition-transform duration-1000"
           />
@@ -199,7 +199,7 @@ export default function AboutPage() {
         <div className="lg:col-span-5 relative">
           <div className="relative aspect-4/5 w-full rounded-2xl overflow-hidden shadow-2xl border border-border">
             <img
-              src="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=1000&auto=format&fit=crop&q=85"
+              src={getImageUrl('uploads/homepage/department-skincare.jpg')}
               alt="Botanical skincare and beauty essentials"
               className="w-full h-full object-cover"
             />

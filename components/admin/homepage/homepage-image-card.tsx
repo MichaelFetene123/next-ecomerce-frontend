@@ -242,7 +242,7 @@ export function HomepageImageCard({
         <form onSubmit={handleSaveText} className="space-y-3 pt-1">
           <div className="space-y-1.5">
             <Label htmlFor={`title_${slot.key}`} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {isHero ? 'Title *' : 'Card Title *'}
+              {isHero ? 'Title' : 'Card Title'} <span className="text-destructive">*</span>
             </Label>
             {isHero ? (
               <textarea
@@ -268,7 +268,7 @@ export function HomepageImageCard({
 
           <div className="space-y-1.5">
             <Label htmlFor={`subtitle_${slot.key}`} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Description *
+              Description <span className="text-destructive">*</span>
             </Label>
             <textarea
               id={`subtitle_${slot.key}`}
@@ -285,7 +285,7 @@ export function HomepageImageCard({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor={`primary_cta_${slot.key}`} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Primary Button Label *
+                  Primary Button Label <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id={`primary_cta_${slot.key}`}
@@ -298,7 +298,7 @@ export function HomepageImageCard({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor={`secondary_cta_${slot.key}`} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Secondary Button Label *
+                  Secondary Button Label <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id={`secondary_cta_${slot.key}`}

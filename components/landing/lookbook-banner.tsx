@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { Play, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getImageUrl } from '@/lib/utils';
 import {
   Dialog,
   DialogClose,
@@ -22,7 +23,7 @@ export const LookbookBanner: React.FC = () => {
       >
         <div className="absolute inset-0 h-full w-full">
           <img
-            src="https://images.unsplash.com/photo-1512290900672-1f41b3734a66?w=1400&auto=format&fit=crop&q=85"
+            src={getImageUrl('uploads/homepage/lookbook-banner.jpg')}
             alt="Artisanal Skincare & Fragrance Alchemy Laboratory"
             className="h-full w-full object-cover object-center brightness-[0.78] transition-transform duration-1000 ease-out group-hover:scale-[1.015]"
           />
@@ -115,7 +116,7 @@ export const LookbookBanner: React.FC = () => {
 
         <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-black">
           <img
-            src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?w=1200&auto=format&fit=crop&q=85"
+            src={getImageUrl('uploads/homepage/lookbook-modal.jpg')}
             alt="Botanical Ingredients and Essential Oils preview"
             className="h-full w-full object-cover brightness-75"
           />
