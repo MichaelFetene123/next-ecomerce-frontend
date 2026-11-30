@@ -42,3 +42,36 @@ export function useCreateAddress() {
     },
   });
 }
+
+export function useUpdateAddress() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      payload,
+    }: {
+      id: number;
+      payload: CreateAddressPayload;
+    }): Promise<Address> => {
+      const response = await apiClient.put<Address>(`/api/addresses/${id}`, payload);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: addressesListQueryKey() });
+    },
+  });
+}
+
+export function useDeleteAddress() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number): Promise<void> => {
+      await apiClient.delete(`/api/addresses/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: addressesListQueryKey() });
+    },
+  });
+}

@@ -4,34 +4,13 @@ import React, { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useCartStore } from '@/hooks/use-cart';
 import { useCheckout } from '@/hooks/use-checkout';
-import { useAddresses, useCreateAddress } from '@/hooks/use-addresses';
+import { useAddresses } from '@/hooks/use-addresses';
 import { useIsMounted } from '@/hooks/use-mounted';
 import { AddressSelector } from '@/components/checkout/address-selector';
+import { AddressFormDialog } from '@/components/addresses/address-form-dialog';
 import { PaymentMethodSelector } from '@/components/checkout/payment-methods';
 import { Lock, AlertCircle } from 'lucide-react';
 import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import { formatCurrency, getApiErrorMessage } from '@/lib/utils';
-import { PaymentGateway } from '@/types/order';
-import { toast } from 'sonner';
-import { AuthGuard } from '@/components/auth/auth-guard';
-import { CheckoutSkeleton } from '@/components/skeletons/checkout-skeleton';
-import { BackButton } from '@/components/ui/back-button';
-
-export default function CheckoutPage() {
-  return (
-    <Suspense fallback={<CheckoutSkeleton />}>
-      <AuthGuard fallback={<CheckoutSkeleton />}>
         <CheckoutContent />
       </AuthGuard>
     </Suspense>
@@ -42,7 +21,6 @@ function CheckoutContent() {
   const { items, subtotal, isHydrated } = useCartStore();
   const { mutateAsync: processCheckout, isPending } = useCheckout();
   const { data: addresses = [] } = useAddresses();
-  const { mutateAsync: createAddress, isPending: isCreatingAddress } = useCreateAddress();
 
   const mounted = useIsMounted();
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
@@ -55,49 +33,6 @@ function CheckoutContent() {
     selectedAddressId && addresses.some((a) => a.id === selectedAddressId)
       ? selectedAddressId
       : addresses.find((a) => a.is_default)?.id ?? addresses[0]?.id ?? null;
-
-  // New Address Form State
-  const [newAddress, setNewAddress] = useState({
-    full_name: '',
-    phone: '',
-    phone2: '',
-    line1: '',
-    line2: '',
-    city: 'Arba Minch',
-  });
-
-  const handleCreateAddress = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newAddress.full_name.trim() || !newAddress.phone.trim() || !newAddress.line1.trim()) {
-      toast.error('Please fill in your full name, phone number 1, and address line 1.');
-      return;
-    }
-
-    try {
-      const created = await createAddress({
-        full_name: newAddress.full_name.trim(),
-        phone: newAddress.phone.trim(),
-        phone2: newAddress.phone2?.trim() || null,
-        line1: newAddress.line1.trim(),
-        line2: newAddress.line2?.trim() || null,
-        city: 'Arba Minch',
-      });
-
-      setSelectedAddressId(created.id);
-      setIsAddingAddress(false);
-      toast.success('Address saved successfully');
-      setNewAddress({
-        full_name: '',
-        phone: '',
-        phone2: '',
-        line1: '',
-        line2: '',
-        city: 'Arba Minch',
-      });
-    } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, 'Failed to save address'));
-    }
-  };
 
   const handleProceedPayment = async () => {
     setErrorMessage(null);
@@ -276,101 +211,12 @@ function CheckoutContent() {
       </div>
 
       {/* Add Address Dialog */}
-      <Dialog open={isAddingAddress} onOpenChange={setIsAddingAddress}>
-        <DialogContent className="sm:max-w-md">
-          <form onSubmit={handleCreateAddress}>
-            <DialogHeader>
-              <DialogTitle>Add Shipping Address</DialogTitle>
-              <DialogDescription>
-                Enter your delivery address details for this order.
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="grid gap-3.5 py-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="full_name">Full Name *</Label>
-                <Input
-                  id="full_name"
-                  value={newAddress.full_name}
-                  onChange={(e) => setNewAddress({ ...newAddress, full_name: e.target.value })}
-                  placeholder="e.g. Abebe Bikila"
-                  required
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="phone">Phone Number 1 *</Label>
-                <Input
-                  id="phone"
-                  value={newAddress.phone}
-                  onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })}
-                  placeholder="e.g. +251911223344"
-                  required
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="phone2">Phone Number 2 (Optional)</Label>
-                <Input
-                  id="phone2"
-                  value={newAddress.phone2}
-                  onChange={(e) => setNewAddress({ ...newAddress, phone2: e.target.value })}
-                  placeholder="e.g. +251922334455"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="line1">Address Line 1 *</Label>
-                <Input
-                  id="line1"
-                  value={newAddress.line1}
-                  onChange={(e) => setNewAddress({ ...newAddress, line1: e.target.value })}
-                  placeholder="e.g. Secha, Kebele 01, Near Stadium"
-                  required
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="line2">Address Line 2 (Optional)</Label>
-                <Input
-                  id="line2"
-                  value={newAddress.line2}
-                  onChange={(e) => setNewAddress({ ...newAddress, line2: e.target.value })}
-                  placeholder="e.g. House No. 204 / Apt 4B"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="city">City</Label>
-                <Input
-                  id="city"
-                  value="Ethiopia / Arba Minch"
-                  disabled
-                  readOnly
-                  className="bg-muted text-foreground/80 font-medium cursor-not-allowed select-none"
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  Delivery is currently only available in Arba Minch, Ethiopia.
-                </p>
-              </div>
-            </div>
-
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsAddingAddress(false)}
-                disabled={isCreatingAddress}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isCreatingAddress}>
-                {isCreatingAddress ? 'Saving...' : 'Save Address'}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      <AddressFormDialog
+        open={isAddingAddress}
+        onOpenChange={setIsAddingAddress}
+        description="Enter your delivery address details for this order."
+        onSuccess={(created) => setSelectedAddressId(created.id)}
+      />
     </div>
   );
 }
