@@ -18,7 +18,7 @@ const FEATURES = [
   {
     icon: Truck,
     title: 'Express Door Dispatch',
-    description: 'Prompt 24-hour climate-protected delivery across Addis Ababa and major regions.',
+    description: 'Prompt 24-hour climate-protected delivery within Arba Minch city only.',
   },
   {
     icon: Lock,

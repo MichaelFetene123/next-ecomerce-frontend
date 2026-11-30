@@ -10,7 +10,6 @@ import {
 } from '@/hooks/use-homepage-images';
 
 interface DepartmentCardProps {
-  tag: string;
   title: string;
   description: string;
   image: string | null;
@@ -20,7 +19,6 @@ interface DepartmentCardProps {
 }
 
 const DepartmentCard: React.FC<DepartmentCardProps> = ({
-  tag,
   title,
   description,
   image,
@@ -48,9 +46,6 @@ const DepartmentCard: React.FC<DepartmentCardProps> = ({
       <div className="relative z-10 flex h-full w-full flex-col justify-end p-6 sm:p-8">
         <div className="flex items-end justify-between gap-4">
           <div className="max-w-md space-y-1.5">
-            <span className="inline-block text-[10px] font-bold tracking-[0.2em] text-secondary uppercase drop-shadow-xs sm:text-[11px]">
-              {tag}
-            </span>
             <h3 className="text-xl leading-tight font-extrabold tracking-tight text-white drop-shadow-sm sm:text-2xl lg:text-3xl">
               {title}
             </h3>
@@ -81,25 +76,18 @@ export const DepartmentsSection: React.FC = () => {
 
   return (
     <section id="curated-departments" className="w-full scroll-mt-24 space-y-6 sm:space-y-8">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div className="space-y-1">
-          <span className="text-[11px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
-            Curated Beauty & Care
-          </span>
-          <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-            WOMEN&apos;S ESSENTIAL DEPARTMENTS
-          </h2>
-        </div>
-
-        <p className="max-w-md text-xs leading-relaxed text-muted-foreground sm:text-sm md:text-right">
-          Discover meticulously crafted botanical formulas, alluring signature fragrances, second-skin intimate wear, and whipped body crèmes.
-        </p>
+      <div className="space-y-1">
+        <span className="text-[11px] font-bold tracking-[0.2em] text-muted-foreground uppercase">
+          Curated Beauty & Care
+        </span>
+        <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+          WOMEN&apos;S ESSENTIAL DEPARTMENTS
+        </h2>
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-7">
           <DepartmentCard
-            tag={skincare.eyebrow}
             title={skincare.title}
             description={skincare.subtitle}
             image={skincare.src}
@@ -107,7 +95,6 @@ export const DepartmentsSection: React.FC = () => {
             href="/products?category=skincare-cosmetics"
           />
           <DepartmentCard
-            tag={perfumes.eyebrow}
             title={perfumes.title}
             description={perfumes.subtitle}
             image={perfumes.src}
@@ -118,7 +105,6 @@ export const DepartmentsSection: React.FC = () => {
 
         <div className="lg:col-span-5">
           <DepartmentCard
-            tag={intimates.eyebrow}
             title={intimates.title}
             description={intimates.subtitle}
             image={intimates.src}

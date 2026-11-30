@@ -24,7 +24,6 @@ interface HomepageImageCardProps {
 
 interface EditableCopyFields {
   alt_text: string;
-  eyebrow: string;
   title: string;
   subtitle: string;
   primary_cta_label: string;
@@ -50,7 +49,6 @@ export function HomepageImageCard({
 
   const values: EditableCopyFields = {
     alt_text: draft.alt_text ?? slot.alt_text ?? '',
-    eyebrow: draft.eyebrow ?? slot.eyebrow ?? '',
     title: draft.title ?? slot.title ?? '',
     subtitle: draft.subtitle ?? slot.subtitle ?? '',
     primary_cta_label: draft.primary_cta_label ?? slot.primary_cta_label ?? '',
@@ -59,7 +57,6 @@ export function HomepageImageCard({
 
   const hasTextChanges =
     values.alt_text.trim() !== (slot.alt_text ?? '').trim() ||
-    (!isHero && values.eyebrow.trim() !== (slot.eyebrow ?? '').trim()) ||
     values.title.trim() !== (slot.title ?? '').trim() ||
     values.subtitle.trim() !== (slot.subtitle ?? '').trim() ||
     (isHero &&
@@ -87,9 +84,7 @@ export function HomepageImageCard({
               primary_cta_label: values.primary_cta_label.trim(),
               secondary_cta_label: values.secondary_cta_label.trim(),
             }
-          : {
-              eyebrow: values.eyebrow.trim(),
-            }),
+          : {}),
         title: values.title.trim(),
         subtitle: values.subtitle.trim(),
       });
@@ -103,11 +98,11 @@ export function HomepageImageCard({
 
   const handleSaveText = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!values.title.trim() || !values.subtitle.trim() || (!isHero && !values.eyebrow.trim())) {
+    if (!values.title.trim() || !values.subtitle.trim()) {
       toast.error(
         isHero
           ? 'Title and description are required.'
-          : 'Eyebrow tag, card title, and description are required.'
+          : 'Card title and description are required.'
       );
       return;
     }
@@ -127,9 +122,7 @@ export function HomepageImageCard({
             primary_cta_label: values.primary_cta_label.trim(),
             secondary_cta_label: values.secondary_cta_label.trim(),
           }
-        : {
-            eyebrow: values.eyebrow.trim(),
-          }),
+        : {}),
     });
     setDraft({});
   };
@@ -197,11 +190,6 @@ export function HomepageImageCard({
 
         {/* Live Text Preview */}
         <div className="absolute inset-x-4 bottom-12 sm:bottom-4 sm:right-40 z-10 pointer-events-none space-y-1 text-left">
-          {!isHero && (
-            <span className="inline-block text-[10px] font-bold tracking-[0.18em] text-secondary uppercase drop-shadow-xs">
-              {values.eyebrow}
-            </span>
-          )}
           <p className="text-sm sm:text-base font-extrabold leading-tight text-white drop-shadow-sm whitespace-pre-line line-clamp-2">
             {values.title}
           </p>
@@ -253,22 +241,6 @@ export function HomepageImageCard({
         </div>
 
         <form onSubmit={handleSaveText} className="space-y-3 pt-1">
-          {!isHero && (
-            <div className="space-y-1.5">
-              <Label htmlFor={`eyebrow_${slot.key}`} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Eyebrow / Tag *
-              </Label>
-              <Input
-                id={`eyebrow_${slot.key}`}
-                value={values.eyebrow}
-                onChange={(e) => updateField('eyebrow', e.target.value)}
-                placeholder="e.g. CELLULAR RADIANCE"
-                disabled={isBusy}
-                className="h-8 text-xs"
-              />
-            </div>
-          )}
-
           <div className="space-y-1.5">
             <Label htmlFor={`title_${slot.key}`} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               {isHero ? 'Title *' : 'Card Title *'}
