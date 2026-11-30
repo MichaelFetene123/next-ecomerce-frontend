@@ -5,6 +5,7 @@ import { useUser, useLogout } from '@/hooks/use-auth';
 import { useAddresses, useDeleteAddress } from '@/hooks/use-addresses';
 import { Address } from '@/types/address';
 import { AddressFormDialog } from '@/components/addresses/address-form-dialog';
+import { ChangePasswordCard } from '@/components/account/change-password-card';
 import { AddressListSkeleton } from '@/components/skeletons/address-list-skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -166,6 +167,12 @@ export default function AccountSettingsPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Password Update Card */}
+        <ChangePasswordCard
+          endpoint="/api/account/password"
+          description="Update your account sign-in password. Use at least 8 characters."
+        />
 
         {/* Session Management & Sign Out */}
         <Card className="border-destructive/30">

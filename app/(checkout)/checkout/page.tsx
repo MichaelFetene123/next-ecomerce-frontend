@@ -11,9 +11,20 @@ import { AddressFormDialog } from '@/components/addresses/address-form-dialog';
 import { PaymentMethodSelector } from '@/components/checkout/payment-methods';
 import { Lock, AlertCircle } from 'lucide-react';
 import { Card } from '@/components/ui/card';
-        <CheckoutContent />
-      </AuthGuard>
-    </Suspense>
+import { formatCurrency, getApiErrorMessage } from '@/lib/utils';
+import { PaymentGateway } from '@/types/order';
+import { toast } from 'sonner';
+import { AuthGuard } from '@/components/auth/auth-guard';
+import { CheckoutSkeleton } from '@/components/skeletons/checkout-skeleton';
+import { BackButton } from '@/components/ui/back-button';
+
+export default function CheckoutPage() {
+  return (
+    <Suspense fallback={<CheckoutSkeleton />}>
+      <AuthGuard fallback={<CheckoutSkeleton />}>
+<CheckoutContent />
+      </AuthGuard >
+    </Suspense >
   );
 }
 

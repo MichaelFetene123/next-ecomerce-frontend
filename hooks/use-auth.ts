@@ -64,3 +64,18 @@ export function useRegister() {
     },
   });
 }
+
+export interface UpdatePasswordPayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export function useUpdatePassword(endpoint = '/api/account/password') {
+  return useMutation({
+    mutationFn: async (payload: UpdatePasswordPayload) => {
+      const response = await apiClient.put<{ message: string }>(endpoint, payload);
+      return response.data;
+    },
+  });
+}
