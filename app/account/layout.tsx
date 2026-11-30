@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { AuthGuard } from '@/components/auth/auth-guard';
+import { BackButton } from '@/components/ui/back-button';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const navItems = [
@@ -67,6 +68,12 @@ export default function AccountLayout({
 
         {/* Main Layout Area with Sidebar */}
         <div className="flex-1 max-w-360 w-full mx-auto px-4 sm:px-6 md:px-8 py-5 sm:py-7 md:py-10">
+          <div className="mb-4">
+            <BackButton
+              fallbackHref={user?.role === 'admin' ? '/admin' : '/'}
+              label="Back"
+            />
+          </div>
           <div className="flex flex-col md:flex-row gap-5 md:gap-8 items-start">
             {/* Sidebar Navigation */}
             <aside className="w-full md:w-64 shrink-0 space-y-3 sm:space-y-4 md:space-y-6 md:bg-primary md:text-primary-foreground md:p-5 md:rounded-2xl md:shadow-xs md:border md:border-primary/20">

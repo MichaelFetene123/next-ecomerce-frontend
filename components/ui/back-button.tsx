@@ -32,10 +32,15 @@ export function BackButton({
 
   const handleBack = () => {
     if (typeof window !== 'undefined') {
-      // Check if user has navigation history in this tab session
+      const hasSameOriginReferrer =
+        !document.referrer || document.referrer.includes(window.location.host);
+      const historyIdx =
+        window.history.state && typeof window.history.state.idx === 'number'
+          ? window.history.state.idx
+          : null;
       const hasHistory =
-        (window.history.state && window.history.state.idx > 0) ||
-        (document.referrer && document.referrer.includes(window.location.host));
+        (historyIdx !== null && historyIdx > 0) ||
+        (window.history.length > 1 && hasSameOriginReferrer);
 
       if (hasHistory) {
         router.back();
