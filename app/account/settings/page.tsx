@@ -5,7 +5,7 @@ import { useUser, useLogout } from '@/hooks/use-auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Shield, LogOut, Bell, CheckCircle2 } from 'lucide-react';
+import { Shield, LogOut, CheckCircle2 } from 'lucide-react';
 
 export default function AccountSettingsPage() {
   const { data: user } = useUser();
@@ -65,35 +65,6 @@ export default function AccountSettingsPage() {
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Encrypted</span>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Preferences & Notifications */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-primary" />
-              <CardTitle className="text-lg">Notifications & Preferences</CardTitle>
-            </div>
-            <CardDescription className="text-base">Default communication and order update preferences</CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between p-3.5 rounded-lg border border-border/40">
-              <div>
-                <p className="text-lg font-medium text-foreground">Order Updates</p>
-                <p className="text-base text-muted-foreground">Receive tracking and payment status notifications via email.</p>
-              </div>
-              <Badge variant="outline" className="text-base">Enabled</Badge>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-lg border border-border/40">
-              <div>
-                <p className="text-lg font-medium text-foreground">Promotional Offers</p>
-                <p className="text-base text-muted-foreground">New arrival announcements and seasonal discounts.</p>
-              </div>
-              <Badge variant="outline" className="text-base">Optional</Badge>
             </div>
           </CardContent>
         </Card>
