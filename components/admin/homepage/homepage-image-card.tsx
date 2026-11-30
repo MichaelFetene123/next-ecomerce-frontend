@@ -23,7 +23,6 @@ interface HomepageImageCardProps {
 }
 
 interface EditableCopyFields {
-  alt_text: string;
   title: string;
   subtitle: string;
   primary_cta_label: string;
@@ -48,15 +47,15 @@ export function HomepageImageCard({
   const activeSrc = getImageUrl(slot.image_path || slot.default_image_path);
 
   const values: EditableCopyFields = {
-    alt_text: draft.alt_text ?? slot.alt_text ?? '',
     title: draft.title ?? slot.title ?? '',
     subtitle: draft.subtitle ?? slot.subtitle ?? '',
     primary_cta_label: draft.primary_cta_label ?? slot.primary_cta_label ?? '',
     secondary_cta_label: draft.secondary_cta_label ?? slot.secondary_cta_label ?? '',
   };
 
+  const derivedAltText = values.title.replace(/\s+/g, ' ').trim() || slot.label;
+
   const hasTextChanges =
-    values.alt_text.trim() !== (slot.alt_text ?? '').trim() ||
     values.title.trim() !== (slot.title ?? '').trim() ||
     values.subtitle.trim() !== (slot.subtitle ?? '').trim() ||
     (isHero &&
@@ -78,7 +77,7 @@ export function HomepageImageCard({
       await updateMutation.mutateAsync({
         key: slot.key,
         file,
-        alt_text: values.alt_text.trim() || slot.alt_text || slot.label,
+        alt_text: derivedAltText,
         ...(isHero
           ? {
               primary_cta_label: values.primary_cta_label.trim(),
@@ -114,7 +113,7 @@ export function HomepageImageCard({
 
     await updateMutation.mutateAsync({
       key: slot.key,
-      alt_text: values.alt_text.trim() || values.title.trim(),
+      alt_text: derivedAltText,
       title: values.title.trim(),
       subtitle: values.subtitle.trim(),
       ...(isHero
@@ -158,7 +157,7 @@ export function HomepageImageCard({
 
         <img
           src={activeSrc}
-          alt={values.alt_text || slot.label}
+          alt={derivedAltText}
           className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
         />
 
@@ -312,20 +311,6 @@ export function HomepageImageCard({
               </div>
             </div>
           )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor={`alt_${slot.key}`} className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-              Image Alt Text
-            </Label>
-            <Input
-              id={`alt_${slot.key}`}
-              value={values.alt_text}
-              onChange={(e) => updateField('alt_text', e.target.value)}
-              placeholder="Describe this image for accessibility & SEO"
-              disabled={isBusy}
-              className="h-8 text-xs"
-            />
-          </div>
 
           <div className="flex items-center justify-end pt-2 border-t border-border/60">
             <Button

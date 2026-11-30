@@ -85,11 +85,12 @@ export function resolveHomepageSlot(
 
   if (slot) {
     const rawPath = slot.image_path || slot.default_image_path || fallback.src;
+    const resolvedTitle = slot.title?.trim() || fallback.title;
     return {
       src: getImageUrl(rawPath),
-      alt: slot.alt_text?.trim() || fallback.alt,
+      alt: resolvedTitle.replace(/\s+/g, ' ').trim() || slot.alt_text?.trim() || fallback.alt,
       eyebrow: slot.eyebrow?.trim() || fallback.eyebrow,
-      title: slot.title?.trim() || fallback.title,
+      title: resolvedTitle,
       subtitle: slot.subtitle?.trim() || fallback.subtitle,
       primaryCtaLabel: slot.primary_cta_label?.trim() || fallback.primaryCtaLabel,
       secondaryCtaLabel: slot.secondary_cta_label?.trim() || fallback.secondaryCtaLabel,
