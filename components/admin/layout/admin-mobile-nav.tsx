@@ -41,8 +41,13 @@ export function AdminMobileNav({ open, onOpenChange }: AdminMobileNavProps) {
       <SheetContent side="left" className="w-72 p-0 flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border">
         {/* Header */}
         <SheetHeader className="h-16 px-6 border-b border-sidebar-border flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold shadow-xs">
+          <Link
+            href="/"
+            onClick={handleNavigate}
+            className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring rounded-lg"
+            title="Go to Wende Cosmetics Home"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center font-bold shadow-xs group-hover:scale-105 transition-transform">
               <Shield className="w-5 h-5 text-secondary" />
             </div>
             <div className="flex flex-col text-left">
@@ -53,7 +58,7 @@ export function AdminMobileNav({ open, onOpenChange }: AdminMobileNavProps) {
                 Wende Cosmetics
               </span>
             </div>
-          </div>
+          </Link>
         </SheetHeader>
 
         {/* Navigation */}
