@@ -15,7 +15,7 @@ export function useAdminHomepageImages() {
       const response = await apiClient.get<HomepageImagesResponse>('/api/admin/homepage-images');
       return response.data;
     },
-    staleTime: 60 * 1000,
+    staleTime: 0,
   });
 }
 
@@ -38,6 +38,17 @@ const TEXT_FIELDS = [
   'primary_cta_label',
   'secondary_cta_label',
 ] as const;
+
+function patchHomepageSlot(
+  prev: HomepageImagesResponse | undefined,
+  updated: HomepageImageSlot
+): HomepageImagesResponse | undefined {
+  if (!prev) return prev;
+  return {
+    data: prev.data.map((slot) => (slot.key === updated.key ? updated : slot)),
+    map: { ...prev.map, [updated.key]: updated },
+  };
+}
 
 export function useUpdateHomepageImage() {
   const queryClient = useQueryClient();
@@ -68,6 +79,12 @@ export function useUpdateHomepageImage() {
       return response.data.data;
     },
     onSuccess: (updated) => {
+      queryClient.setQueryData<HomepageImagesResponse>(adminHomepageImagesQueryKey(), (prev) =>
+        patchHomepageSlot(prev, updated)
+      );
+      queryClient.setQueryData<HomepageImagesResponse>(homepageImagesQueryKey(), (prev) =>
+        patchHomepageSlot(prev, updated)
+      );
       queryClient.invalidateQueries({ queryKey: adminHomepageImagesQueryKey() });
       queryClient.invalidateQueries({ queryKey: homepageImagesQueryKey() });
       toast.success(`Updated "${updated.label}" successfully.`);
@@ -91,6 +108,12 @@ export function useResetHomepageImage() {
       return response.data.data;
     },
     onSuccess: (resetSlot) => {
+      queryClient.setQueryData<HomepageImagesResponse>(adminHomepageImagesQueryKey(), (prev) =>
+        patchHomepageSlot(prev, resetSlot)
+      );
+      queryClient.setQueryData<HomepageImagesResponse>(homepageImagesQueryKey(), (prev) =>
+        patchHomepageSlot(prev, resetSlot)
+      );
       queryClient.invalidateQueries({ queryKey: adminHomepageImagesQueryKey() });
       queryClient.invalidateQueries({ queryKey: homepageImagesQueryKey() });
       toast.success(`Reset "${resetSlot.label}" to default image and copy.`);

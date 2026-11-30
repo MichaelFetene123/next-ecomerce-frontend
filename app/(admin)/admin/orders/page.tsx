@@ -29,7 +29,6 @@ import { formatCurrency, formatDate, getApiErrorMessage } from '@/lib/utils';
 import {
   ShoppingBag,
   Search,
-  RefreshCw,
   Eye,
   MoreVertical,
   CheckCircle2,
@@ -119,29 +118,16 @@ export default function AdminOrdersPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
-        <div>
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="w-5 h-5 text-primary" />
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Orders Management
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Track customer checkout orders, fulfillment state, and Chapa payment references.
-          </p>
+      <div className="pb-2 border-b border-border">
+        <div className="flex items-center gap-2">
+          <ShoppingBag className="w-5 h-5 text-primary" />
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Orders Management
+          </h1>
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="text-xs font-medium rounded-xl gap-1.5 self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </Button>
+        <p className="text-sm text-muted-foreground mt-1">
+          Track customer checkout orders, fulfillment state, and Chapa payment references.
+        </p>
       </div>
 
       {/* Filter Tabs & Search */}

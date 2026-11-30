@@ -13,36 +13,22 @@ import {
   Package,
   Users,
   ChevronRight,
-  RefreshCw,
 } from 'lucide-react';
 import { ADMIN_NAV_ITEMS } from '@/components/admin/navigation/admin-nav-items';
 
 export default function AdminDashboardPage() {
-  const { data: metrics, isLoading, isError, refetch, isFetching } = useAdminDashboardMetrics();
+  const { data: metrics, isLoading, isError, refetch } = useAdminDashboardMetrics();
 
   return (
     <div className="space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-            Dashboard Overview
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Real-time business performance, order processing, and catalog status.
-          </p>
-        </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="text-xs font-medium rounded-xl gap-1.5 self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-          <span>Refresh</span>
-        </Button>
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          Dashboard Overview
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Real-time business performance, order processing, and catalog status.
+        </p>
       </div>
 
       {/* Metrics Row */}

@@ -15,7 +15,6 @@ import {
   Clock,
   XCircle,
   Search,
-  RefreshCw,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -51,29 +50,16 @@ export default function AdminPaymentsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
-        <div>
-          <div className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-primary" />
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              Payments & Gateway Transactions
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground mt-1">
-            Monitor Chapa payment initializations, verification callbacks, and settled transactions.
-          </p>
+      <div className="pb-2 border-b border-border">
+        <div className="flex items-center gap-2">
+          <CreditCard className="w-5 h-5 text-primary" />
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Payments & Gateway Transactions
+          </h1>
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="text-xs font-medium rounded-xl gap-1.5 self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-          <span>Refresh Logs</span>
-        </Button>
+        <p className="text-sm text-muted-foreground mt-1">
+          Monitor Chapa payment initializations, verification callbacks, and settled transactions.
+        </p>
       </div>
 
       {/* Gateway Status Cards */}

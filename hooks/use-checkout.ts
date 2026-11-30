@@ -6,7 +6,7 @@ import {
   VerifyPaymentPayload,
   VerifyPaymentResponse,
 } from '@/types/order';
-import { ORDERS_QUERY_KEY } from '@/components/querykeys';
+import { ADMIN_QUERY_KEY, ORDERS_QUERY_KEY, PRODUCTS_QUERY_KEY } from '@/components/querykeys';
 
 /**
  * Hook to initiate checkout for items in cart, creating order and obtaining Chapa checkout URL.
@@ -29,8 +29,9 @@ export function useCheckout() {
       return response.data;
     },
     onSuccess: (data) => {
-      // Invalidate customer orders list
       queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
 
       // Persist pending reference to sessionStorage as a secure client-side fallback
       if (typeof window !== 'undefined' && data.tx_ref) {
@@ -76,6 +77,7 @@ export function useInitiateOrderPayment() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEY });
 
       if (typeof window !== 'undefined' && data.tx_ref) {
         sessionStorage.setItem('chapa_pending_tx_ref', data.tx_ref);
@@ -109,6 +111,8 @@ export function useVerifyPayment() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
     },
   });
 }

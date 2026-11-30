@@ -236,6 +236,7 @@ export function useToggleProductFeatured() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
       queryClient.invalidateQueries({ queryKey: adminProductDetailQueryKey(res.id) });
+      queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       toast.success(res.is_featured ? 'Marked as featured product.' : 'Removed from featured.');
     },
@@ -268,6 +269,7 @@ export function useUpdateProductStock() {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
       queryClient.invalidateQueries({ queryKey: adminProductDetailQueryKey(res.product_id) });
+      queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
       queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       toast.success(`Inventory updated to ${res.stock_quantity} units.`);
     },
@@ -344,6 +346,8 @@ export function useReorderProductImages(productId: number | string) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminProductDetailQueryKey(productId) });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+      queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
       toast.success('Images order updated.');
     },
     onError: (error: unknown) => {

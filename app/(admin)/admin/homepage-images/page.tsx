@@ -5,18 +5,17 @@ import Link from 'next/link';
 import { useAdminHomepageImages } from '@/hooks/admin/use-homepage-images';
 import { HomepageImageCard } from '@/components/admin/homepage/homepage-image-card';
 import { Card } from '@/components/ui/card';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
   ExternalLink,
   Image as ImageIcon,
   LayoutTemplate,
-  RefreshCw,
 } from 'lucide-react';
 
 export default function AdminHomepageImagesPage() {
-  const { data, isLoading, isFetching, refetch } = useAdminHomepageImages();
+  const { data, isLoading } = useAdminHomepageImages();
 
   const slots = data?.data ?? [];
   const heroSlots = slots.filter((slot) => slot.section === 'hero');
@@ -36,30 +35,16 @@ export default function AdminHomepageImagesPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="gap-1.5 text-xs font-semibold h-9"
-          >
-            <RefreshCw className={cn('w-3.5 h-3.5', isFetching && 'animate-spin')} />
-            Refresh
-          </Button>
-
-          <Link
-            href="/"
-            className={cn(
-              buttonVariants({ variant: 'default', size: 'sm' }),
-              'gap-1.5 text-xs font-semibold h-9'
-            )}
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            View Homepage
-          </Link>
-        </div>
+        <Link
+          href="/"
+          className={cn(
+            buttonVariants({ variant: 'default', size: 'sm' }),
+            'gap-1.5 text-xs font-semibold h-9 self-start sm:self-auto'
+          )}
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          View Homepage
+        </Link>
       </div>
 
       {isLoading ? (

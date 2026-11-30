@@ -3,6 +3,7 @@ import {
   ADMIN_QUERY_KEY,
   CATEGORIES_QUERY_KEY,
   ORDERS_QUERY_KEY,
+  PRODUCTS_QUERY_KEY,
   adminCategoriesQueryKey,
   adminCustomersQueryKey,
   adminOrdersQueryKey,
@@ -219,7 +220,9 @@ export function useCreateAdminCategory() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminCategoriesQueryKey() });
       queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
       queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
     },
   });
 }
@@ -237,7 +240,10 @@ export function useUpdateAdminCategory() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminCategoriesQueryKey() });
+      queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
       queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
     },
   });
 }
@@ -253,7 +259,9 @@ export function useDeleteAdminCategory() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminCategoriesQueryKey() });
       queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
       queryClient.invalidateQueries({ queryKey: CATEGORIES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
     },
   });
 }

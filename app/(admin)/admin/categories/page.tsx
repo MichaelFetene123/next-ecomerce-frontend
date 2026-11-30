@@ -29,7 +29,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { getApiErrorMessage, slugify } from '@/lib/utils';
-import { FolderTree, Plus, RefreshCw, MoreVertical, Layers, Loader2 } from 'lucide-react';
+import { FolderTree, Plus, MoreVertical, Layers, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface CategoryDialogProps {
@@ -56,8 +56,8 @@ function CategoryFormDialog({
     editingCategory?.parent_id
       ? String(editingCategory.parent_id)
       : defaultParentId
-      ? String(defaultParentId)
-      : ''
+        ? String(defaultParentId)
+        : ''
   );
   const [description, setDescription] = useState(editingCategory?.description ?? '');
   const [sortOrder, setSortOrder] = useState(String(editingCategory?.sort_order ?? 0));
@@ -217,7 +217,7 @@ function CategoryFormDialog({
 }
 
 export default function AdminCategoriesPage() {
-  const { data: categories = [], isLoading, isError, refetch, isFetching } = useAdminCategories();
+  const { data: categories = [], isLoading, isError, refetch } = useAdminCategories();
   const deleteMutation = useDeleteAdminCategory();
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -265,27 +265,14 @@ export default function AdminCategoriesPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="text-xs font-medium rounded-xl gap-1.5"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={openCreateRoot}
-            className="text-xs font-semibold rounded-xl gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Category</span>
-          </Button>
-        </div>
+        <Button
+          size="sm"
+          onClick={openCreateRoot}
+          className="text-xs font-semibold rounded-xl gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shrink-0 self-start sm:self-auto"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>Add Category</span>
+        </Button>
       </div>
 
       {/* Categories Content */}

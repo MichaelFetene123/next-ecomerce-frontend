@@ -1,7 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { User, LoginCredentials, RegisterCredentials } from '@/types/auth';
-import { AUTH_QUERY_KEY } from '@/components/querykeys';
+import {
+  ADDRESSES_QUERY_KEY,
+  ADMIN_QUERY_KEY,
+  AUTH_QUERY_KEY,
+  ORDERS_QUERY_KEY,
+} from '@/components/querykeys';
 
 export function useUser() {
   return useQuery({
@@ -31,6 +36,9 @@ export function useLogin() {
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADDRESSES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEY });
     },
   });
 }
@@ -45,6 +53,9 @@ export function useLogout() {
     onSuccess: () => {
       queryClient.setQueryData(AUTH_QUERY_KEY, null);
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+      queryClient.removeQueries({ queryKey: ORDERS_QUERY_KEY });
+      queryClient.removeQueries({ queryKey: ADDRESSES_QUERY_KEY });
+      queryClient.removeQueries({ queryKey: ADMIN_QUERY_KEY });
     },
   });
 }
@@ -61,6 +72,7 @@ export function useRegister() {
     onSuccess: (user) => {
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEY });
     },
   });
 }
