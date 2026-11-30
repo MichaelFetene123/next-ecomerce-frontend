@@ -4,12 +4,17 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  resolveHomepageSlot,
+  useHomepageImages,
+} from '@/hooks/use-homepage-images';
 
 interface DepartmentCardProps {
   tag: string;
   title: string;
   description: string;
-  image: string;
+  image: string | null;
+  alt: string;
   href: string;
   isTall?: boolean;
 }
@@ -19,6 +24,7 @@ const DepartmentCard: React.FC<DepartmentCardProps> = ({
   title,
   description,
   image,
+  alt,
   href,
   isTall = false,
 }) => {
@@ -29,11 +35,13 @@ const DepartmentCard: React.FC<DepartmentCardProps> = ({
         isTall ? 'h-125 min-h-120 sm:h-140 lg:h-full' : 'h-62.5 sm:h-67.5'
       }`}
     >
-      <img
-        src={image}
-        alt={title}
-        className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.88] transition-transform duration-1000 ease-out group-hover:scale-[1.02] will-change-transform"
-      />
+      {image && (
+        <img
+          src={image}
+          alt={alt}
+          className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.88] transition-transform duration-1000 ease-out group-hover:scale-[1.02] will-change-transform"
+        />
+      )}
       <div className="absolute inset-0 bg-linear-to-t from-[#0e0416]/80 via-[#0e0416]/40 to-transparent" />
       <div className="absolute inset-0 bg-linear-to-r from-[#0e0416]/45 via-transparent to-transparent" />
 
@@ -66,6 +74,11 @@ const DepartmentCard: React.FC<DepartmentCardProps> = ({
 };
 
 export const DepartmentsSection: React.FC = () => {
+  const { data, isLoading } = useHomepageImages();
+  const skincare = resolveHomepageSlot(data?.map, 'department_skincare', isLoading);
+  const perfumes = resolveHomepageSlot(data?.map, 'department_perfumes', isLoading);
+  const intimates = resolveHomepageSlot(data?.map, 'department_intimates', isLoading);
+
   return (
     <section id="curated-departments" className="w-full scroll-mt-24 space-y-6 sm:space-y-8">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -86,27 +99,30 @@ export const DepartmentsSection: React.FC = () => {
       <div className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-5 sm:gap-6 lg:col-span-7">
           <DepartmentCard
-            tag="CELLULAR RADIANCE"
-            title="SKINCARE & COSMETICS"
-            description="Active botanical serums, dewy hydration crèmes, antioxidant cleansers, and luminous makeup tints."
-            image="https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?w=1000&auto=format&fit=crop&q=85"
+            tag={skincare.eyebrow}
+            title={skincare.title}
+            description={skincare.subtitle}
+            image={skincare.src}
+            alt={skincare.alt}
             href="/products?category=skincare-cosmetics"
           />
           <DepartmentCard
-            tag="ARTISANAL SILLAGE"
-            title="PERFUMES & FRAGRANCES"
-            description="Enchanting eau de parfum, rare oud extraits, velvety rose notes, and long-lasting personal mists."
-            image="https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=1000&auto=format&fit=crop&q=85"
+            tag={perfumes.eyebrow}
+            title={perfumes.title}
+            description={perfumes.subtitle}
+            image={perfumes.src}
+            alt={perfumes.alt}
             href="/products?category=perfumes-fragrances"
           />
         </div>
 
         <div className="lg:col-span-5">
           <DepartmentCard
-            tag="SECOND-SKIN COMFORT"
-            title="BRAS & INTIMATES"
-            description="Wirefree cloud comfort bras, French lace plunge bralettes, and seamless everyday undergarments crafted for natural shape and support."
-            image="https://images.unsplash.com/photo-1516762689617-e1cffcef479d?w=1000&auto=format&fit=crop&q=85"
+            tag={intimates.eyebrow}
+            title={intimates.title}
+            description={intimates.subtitle}
+            image={intimates.src}
+            alt={intimates.alt}
             href="/products?category=bras-intimates"
             isTall
           />

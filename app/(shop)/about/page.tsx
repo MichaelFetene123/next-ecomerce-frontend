@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 import {
-  Sparkles,
+  Leaf,
   Truck,
   HeartHandshake,
   ArrowRight,
@@ -38,7 +38,7 @@ export default function AboutPage() {
 
   const values = [
     {
-      icon: <Sparkles className="w-5 h-5 text-secondary" />,
+      icon: <Leaf className="w-5 h-5 text-secondary" />,
       title: 'Botanical Purity',
       description:
         'Every skincare and body formula is dermatologist-tested, utilizing ethically sourced cold-pressed botanicals and clean ingredients.',
@@ -84,8 +84,7 @@ export default function AboutPage() {
         </div>
 
         <div className="relative z-10 max-w-3xl px-6 py-16 sm:px-12 sm:py-24 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-xs font-bold tracking-wider uppercase text-secondary border border-white/15">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/10 text-xs font-bold tracking-wider uppercase text-secondary border border-white/15">
             <span>Our Heritage & Purpose</span>
           </div>
 

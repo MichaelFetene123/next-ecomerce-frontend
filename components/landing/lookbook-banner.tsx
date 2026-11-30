@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Play, X, Sparkles } from 'lucide-react';
+import { Play, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -95,8 +95,7 @@ export const LookbookBanner: React.FC = () => {
         <DialogHeader className="flex-row items-center justify-between border-b border-white/10 p-4 sm:p-6">
           <div className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
-            <DialogTitle className="text-sm font-bold tracking-tight text-white sm:text-base flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-secondary" />
+            <DialogTitle className="text-sm font-bold tracking-tight text-white sm:text-base">
               The Alchemy of Glow (Botanical Formulation Story)
             </DialogTitle>
           </div>

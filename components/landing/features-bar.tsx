@@ -1,12 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, HeartHandshake, Truck, Lock } from 'lucide-react';
+import { ShieldCheck, HeartHandshake, Truck, Lock } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 const FEATURES = [
   {
-    icon: Sparkles,
+    icon: ShieldCheck,
     title: 'Clean & Dermatologist Tested',
     description: 'Cruelty-free botanical formulas, non-comedogenic ingredients, and hypoallergenic fabrics.',
   },
