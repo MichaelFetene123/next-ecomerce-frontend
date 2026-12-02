@@ -6,6 +6,10 @@ import { Play, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getImageUrl } from '@/lib/utils';
 import {
+  resolveHomepageVideo,
+  useHomepageVideos,
+} from '@/hooks/use-homepage-videos';
+import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -15,6 +19,9 @@ import {
 } from '@/components/ui/dialog';
 
 export const LookbookBanner: React.FC = () => {
+  const { data, isLoading } = useHomepageVideos();
+  const video = resolveHomepageVideo(data?.map, 'lookbook', isLoading);
+
   return (
     <Dialog>
       <section
@@ -22,11 +29,13 @@ export const LookbookBanner: React.FC = () => {
         className="group relative w-full overflow-hidden rounded-xl border border-white/10 bg-[#12071d] text-white shadow-2xl sm:rounded-2xl"
       >
         <div className="absolute inset-0 h-full w-full">
-          <img
-            src={getImageUrl('uploads/homepage/lookbook-banner.jpg')}
-            alt="Artisanal Skincare & Fragrance Alchemy Laboratory"
-            className="h-full w-full object-cover object-center brightness-[0.78] transition-transform duration-1000 ease-out group-hover:scale-[1.015]"
-          />
+          {video.thumbnailSrc && (
+            <img
+              src={video.thumbnailSrc}
+              alt={video.title}
+              className="h-full w-full object-cover object-center brightness-[0.78] transition-transform duration-1000 ease-out group-hover:scale-[1.015]"
+            />
+          )}
           <div className="absolute inset-0 bg-[#0d0315]/50" />
           <div className="absolute inset-0 bg-radial-at-c from-transparent via-black/20 to-black/55" />
         </div>
@@ -69,13 +78,12 @@ export const LookbookBanner: React.FC = () => {
                 Beauty Film • The Alchemy of Glow
               </span>
               <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-white drop-shadow-md sm:text-3xl md:text-4xl">
-                THE ANATOMY OF RADIANCE & BOTANICAL CARE
+                {video.title}
               </h2>
             </div>
 
             <p className="mx-auto max-w-lg text-xs leading-relaxed font-normal text-white/95 drop-shadow-xs sm:text-sm">
-              Discover how our cosmetic chemists and artisanal perfumers harmonise rare African botanicals,
-              pure essential oils, and featherlight sculpting fabrics for your everyday rituals.
+              {video.description}
             </p>
           </div>
 
@@ -97,7 +105,7 @@ export const LookbookBanner: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-amber-400 animate-pulse" />
             <DialogTitle className="text-sm font-bold tracking-tight text-white sm:text-base">
-              The Alchemy of Glow (Botanical Formulation Story)
+              {video.title}
             </DialogTitle>
           </div>
           <DialogClose
@@ -115,24 +123,37 @@ export const LookbookBanner: React.FC = () => {
         </DialogHeader>
 
         <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-black">
-          <img
-            src={getImageUrl('uploads/homepage/lookbook-modal.jpg')}
-            alt="Botanical Ingredients and Essential Oils preview"
-            className="h-full w-full object-cover brightness-75"
-          />
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 p-6 text-center">
-            <div className="max-w-md space-y-2">
-              <span className="text-[11px] font-bold tracking-widest text-secondary uppercase">
-                Now Screening
-              </span>
-              <h3 className="text-lg font-bold text-white sm:text-xl">
-                Pure Botanicals, Delicate Silks & Eternal Sillage
-              </h3>
-              <p className="text-xs text-white/80">
-                Ethically harvested cold-pressed oils, gentle wirefree support structures, and artisanal perfume concentrates.
-              </p>
-            </div>
-          </div>
+          {video.videoSrc ? (
+            <video
+              src={video.videoSrc}
+              poster={video.thumbnailSrc ?? undefined}
+              controls
+              autoPlay
+              playsInline
+              className="h-full w-full object-contain bg-black"
+            />
+          ) : (
+            <>
+              <img
+                src={video.thumbnailSrc ?? getImageUrl('uploads/homepage/lookbook-modal.jpg')}
+                alt={video.title}
+                className="h-full w-full object-cover brightness-75"
+              />
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/45 p-6 text-center">
+                <div className="max-w-md space-y-2">
+                  <span className="text-[11px] font-bold tracking-widest text-secondary uppercase">
+                    Preview
+                  </span>
+                  <h3 className="text-lg font-bold text-white sm:text-xl">
+                    {video.title}
+                  </h3>
+                  <p className="text-xs text-white/80">
+                    {video.description}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </DialogContent>
     </Dialog>

@@ -106,7 +106,159 @@ export const apiClient = {
   delete: <T>(url: string) => {
     return fetchClient<T>(url, { method: "DELETE" });
   },
+  upload: <T>(
+    endpoint: string,
+    formData: FormData,
+    onProgress?: (percent: number) => void
+  ): Promise<{ data: T }> => {
+    return new Promise((resolve, reject) => {
+      const url = new URL(endpoint, BASE_URL);
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", url.toString(), true);
+      xhr.withCredentials = true;
+      xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
+      xhr.setRequestHeader("Accept", "application/json");
+
+      const xsrfToken = getCookie("XSRF-TOKEN");
+      if (xsrfToken) {
+        xhr.setRequestHeader("X-XSRF-TOKEN", xsrfToken);
+      }
+
+      if (onProgress) {
+        xhr.upload.onprogress = (event) => {
+          if (event.lengthComputable && event.total > 0) {
+            onProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+      }
+
+      xhr.onload = () => {
+        let responseData: unknown = null;
+        try {
+          responseData = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+        } catch {
+          // Not JSON
+        }
+
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve({ data: responseData as T });
+        } else {
+          reject(
+            new ApiError(
+              `HTTP error! status: ${xhr.status}`,
+              xhr.status,
+              { data: responseData }
+            )
+          );
+        }
+      };
+
+      xhr.onerror = () => {
+        reject(
+          new ApiError(
+            "Network error while uploading file. Please ensure the file is under 50MB and try again.",
+            0,
+            {}
+          )
+        );
+      };
+
+      xhr.onabort = () => {
+        reject(new ApiError("Upload was cancelled.", 0, {}));
+      };
+
+      xhr.send(formData);
+    });
+  },
+
+  /**
+   * Upload large images or videos in 5MB chunks with automatic per-chunk retry,
+   * then assemble & optimize via ImageKit on the server before saving locally.
+   */
+  uploadChunked: async (
+    file: File,
+    options: {
+      kind: "image" | "video";
+      subDirectory: "homepage" | "videos" | "products";
+      onProgress?: (percent: number) => void;
+    }
+  ): Promise<{ path: string; url: string; size: number }> => {
+    const mimeType =
+      file.type ||
+      (options.kind === "video" ? "video/mp4" : "image/jpeg");
+
+    const chunkSize = 5 * 1024 * 1024;
+    const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+
+    const initRes = await apiClient.post<{
+      data: {
+        upload_id: string;
+        chunk_size: number;
+      };
+    }>("/api/admin/uploads/init", {
+      filename: file.name,
+      total_size: file.size,
+      total_chunks: totalChunks,
+      mime_type: mimeType,
+      kind: options.kind,
+      sub_directory: options.subDirectory,
+    });
+
+    const { upload_id, chunk_size } = initRes.data.data;
+    const effectiveTotalChunks = Math.max(1, Math.ceil(file.size / chunk_size));
+    const totalBytes = Math.max(file.size, 1);
+
+    for (let chunkIndex = 0; chunkIndex < effectiveTotalChunks; chunkIndex++) {
+      const start = chunkIndex * chunk_size;
+      const end = Math.min(start + chunk_size, file.size);
+      const blob = file.slice(start, end);
+
+      let lastError: unknown;
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const chunkForm = new FormData();
+          chunkForm.append("chunk_index", String(chunkIndex));
+          chunkForm.append("chunk", blob, `${file.name}.part${chunkIndex}`);
+
+          await apiClient.upload(
+            `/api/admin/uploads/${encodeURIComponent(upload_id)}/chunk`,
+            chunkForm,
+            (chunkPercent) => {
+              if (!options.onProgress) return;
+              const uploadedBytes = start + ((end - start) * chunkPercent) / 100;
+              const overall = Math.min(95, Math.round((uploadedBytes / totalBytes) * 95));
+              options.onProgress(overall);
+            }
+          );
+          lastError = null;
+          break;
+        } catch (err) {
+          lastError = err;
+          if (attempt < 3) {
+            await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+          }
+        }
+      }
+
+      if (lastError) {
+        throw lastError;
+      }
+    }
+
+    options.onProgress?.(96);
+
+    const completeRes = await apiClient.post<{
+      message: string;
+      data: { path: string; url: string; size: number };
+    }>(`/api/admin/uploads/${encodeURIComponent(upload_id)}/complete`, {});
+
+    options.onProgress?.(100);
+
+    return completeRes.data.data;
+  },
 };
+
+export const CHUNKED_UPLOAD_THRESHOLD = 4 * 1024 * 1024;
 
 export const initializeCsrf = async (): Promise<void> => {
   try {

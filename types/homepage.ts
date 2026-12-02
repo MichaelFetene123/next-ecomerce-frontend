@@ -32,3 +32,28 @@ export interface HomepageImagesResponse {
   data: HomepageImageSlot[];
   map: Record<string, HomepageImageSlot>;
 }
+
+export type HomepageVideoKey = 'lookbook';
+
+export interface HomepageVideoSlot {
+  id: number;
+  key: HomepageVideoKey | string;
+  label: string;
+  title: string;
+  description: string;
+  video_path: string | null;
+  thumbnail_path: string | null;
+  default_thumbnail_path: string;
+  video_url: string | null;
+  thumbnail_url: string;
+  has_video: boolean;
+  is_active: boolean;
+  sort_order: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface HomepageVideosResponse {
+  data: HomepageVideoSlot[];
+  map: Record<string, HomepageVideoSlot>;
+}

@@ -88,6 +88,8 @@ export function HomepageImageCard({
         subtitle: values.subtitle.trim(),
       });
       setDraft({});
+    } catch {
+      // Error toast handled by mutation onError
     } finally {
       if (fileInputRef.current) {
         fileInputRef.current.value = '';

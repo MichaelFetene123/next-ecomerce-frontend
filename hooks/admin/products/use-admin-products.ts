@@ -287,10 +287,20 @@ export function useUploadProductImages(productId: number | string) {
 
   return useMutation({
     mutationFn: async (files: File[]): Promise<ProductImage[]> => {
+      const { CHUNKED_UPLOAD_THRESHOLD } = await import('@/lib/api-client');
       const formData = new FormData();
-      files.forEach((file) => {
-        formData.append('images[]', file);
-      });
+
+      for (const file of files) {
+        if (file.size > CHUNKED_UPLOAD_THRESHOLD) {
+          const uploaded = await apiClient.uploadChunked(file, {
+            kind: 'image',
+            subDirectory: 'products',
+          });
+          formData.append('staged_paths[]', uploaded.path);
+        } else {
+          formData.append('images[]', file);
+        }
+      }
 
       const response = await apiClient.post<{ message: string; data: ProductImage[] }>(
         `/api/admin/products/${productId}/images`,

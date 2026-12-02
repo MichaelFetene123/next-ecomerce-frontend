@@ -3,7 +3,7 @@ import {
   adminHomepageImagesQueryKey,
   homepageImagesQueryKey,
 } from '@/components/querykeys';
-import { apiClient } from '@/lib/api-client';
+import { apiClient, CHUNKED_UPLOAD_THRESHOLD } from '@/lib/api-client';
 import { getApiErrorMessage } from '@/lib/utils';
 import { HomepageImageSlot, HomepageImagesResponse } from '@/types/homepage';
 import { toast } from 'sonner';
@@ -28,6 +28,7 @@ export interface UpdateHomepageImageInput {
   subtitle?: string;
   primary_cta_label?: string;
   secondary_cta_label?: string;
+  onProgress?: (percent: number) => void;
 }
 
 const TEXT_FIELDS = [
@@ -57,11 +58,21 @@ export function useUpdateHomepageImage() {
     mutationFn: async ({
       key,
       file,
+      onProgress,
       ...textFields
     }: UpdateHomepageImageInput): Promise<HomepageImageSlot> => {
       const formData = new FormData();
       if (file) {
-        formData.append('image', file);
+        if (file.size > CHUNKED_UPLOAD_THRESHOLD) {
+          const uploaded = await apiClient.uploadChunked(file, {
+            kind: 'image',
+            subDirectory: 'homepage',
+            onProgress,
+          });
+          formData.append('staged_path', uploaded.path);
+        } else {
+          formData.append('image', file);
+        }
       }
 
       TEXT_FIELDS.forEach((field) => {
