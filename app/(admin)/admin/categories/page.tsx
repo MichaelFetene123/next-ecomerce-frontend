@@ -28,7 +28,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { getApiErrorMessage, slugify } from '@/lib/utils';
+import { getApiErrorMessage } from '@/lib/utils';
 import { FolderTree, Plus, MoreVertical, Layers, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -51,7 +51,6 @@ function CategoryFormDialog({
   const updateMutation = useUpdateAdminCategory();
 
   const [name, setName] = useState(editingCategory?.name ?? '');
-  const [slug, setSlug] = useState(editingCategory?.slug ?? '');
   const [parentId, setParentId] = useState<string>(
     editingCategory?.parent_id
       ? String(editingCategory.parent_id)
@@ -74,7 +73,6 @@ function CategoryFormDialog({
 
     const payload = {
       name: name.trim(),
-      slug: (slug.trim() || slugify(name)).trim(),
       parent_id: parentId ? Number(parentId) : null,
       description: description.trim() || null,
       sort_order: Math.max(0, Number(sortOrder) || 0),
@@ -101,7 +99,7 @@ function CategoryFormDialog({
         <DialogHeader>
           <DialogTitle>{editingCategory ? 'Edit Category' : 'Add Category'}</DialogTitle>
           <DialogDescription className="text-xs">
-            Configure category title, URL slug, parent hierarchy, and visibility.
+            Configure category title, parent hierarchy, and visibility. URL slugs are generated automatically.
           </DialogDescription>
         </DialogHeader>
 
@@ -114,26 +112,9 @@ function CategoryFormDialog({
               id="cat_name"
               required
               value={name}
-              onChange={(e) => {
-                const next = e.target.value;
-                setName(next);
-                if (!editingCategory) {
-                  setSlug(slugify(next));
-                }
-              }}
+              onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Botanical Skincare"
               className="h-9 text-xs"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="cat_slug">URL Slug</Label>
-            <Input
-              id="cat_slug"
-              value={slug}
-              onChange={(e) => setSlug(slugify(e.target.value))}
-              placeholder="botanical-skincare"
-              className="h-9 text-xs font-mono"
             />
           </div>
 
