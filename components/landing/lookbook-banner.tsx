@@ -125,11 +125,23 @@ export const LookbookBanner: React.FC = () => {
         <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-black">
           {video.videoSrc ? (
             <video
+              key={video.videoSrc}
               src={video.videoSrc}
               poster={video.thumbnailSrc ?? undefined}
               controls
               autoPlay
               playsInline
+              preload="metadata"
+              onLoadedMetadata={(e) => {
+                e.currentTarget.defaultPlaybackRate = 1;
+                e.currentTarget.playbackRate = 1;
+              }}
+              onPlay={(e) => {
+                e.currentTarget.defaultPlaybackRate = 1;
+                if (e.currentTarget.playbackRate !== 1) {
+                  e.currentTarget.playbackRate = 1;
+                }
+              }}
               className="h-full w-full object-contain bg-black"
             />
           ) : (

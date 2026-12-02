@@ -172,8 +172,8 @@ export const apiClient = {
   },
 
   /**
-   * Upload large images or videos in 5MB chunks with automatic per-chunk retry,
-   * then assemble & optimize via ImageKit on the server before saving locally.
+   * Upload large images or videos in 10MB chunks concurrently (4 parallel streams)
+   * with automatic per-chunk retry, then assemble & optimize via ImageKit on the server.
    */
   uploadChunked: async (
     file: File,
@@ -187,8 +187,8 @@ export const apiClient = {
       file.type ||
       (options.kind === "video" ? "video/mp4" : "image/jpeg");
 
-    const chunkSize = 5 * 1024 * 1024;
-    const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+    const initialChunkSize = 10 * 1024 * 1024;
+    const totalChunks = Math.max(1, Math.ceil(file.size / initialChunkSize));
 
     const initRes = await apiClient.post<{
       data: {
@@ -207,14 +207,27 @@ export const apiClient = {
     const { upload_id, chunk_size } = initRes.data.data;
     const effectiveTotalChunks = Math.max(1, Math.ceil(file.size / chunk_size));
     const totalBytes = Math.max(file.size, 1);
+    const chunkLoaded = new Array<number>(effectiveTotalChunks).fill(0);
+    let maxReported = 0;
 
-    for (let chunkIndex = 0; chunkIndex < effectiveTotalChunks; chunkIndex++) {
+    const reportOverallProgress = () => {
+      if (!options.onProgress) return;
+      const totalLoaded = chunkLoaded.reduce((sum, n) => sum + n, 0);
+      const overall = Math.min(95, Math.round((totalLoaded / totalBytes) * 95));
+      if (overall > maxReported) {
+        maxReported = overall;
+        options.onProgress(overall);
+      }
+    };
+
+    const uploadSingleChunk = async (chunkIndex: number): Promise<void> => {
       const start = chunkIndex * chunk_size;
       const end = Math.min(start + chunk_size, file.size);
+      const chunkBytes = end - start;
       const blob = file.slice(start, end);
 
       let lastError: unknown;
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      for (let attempt = 1; attempt <= 4; attempt++) {
         try {
           const chunkForm = new FormData();
           chunkForm.append("chunk_index", String(chunkIndex));
@@ -224,26 +237,39 @@ export const apiClient = {
             `/api/admin/uploads/${encodeURIComponent(upload_id)}/chunk`,
             chunkForm,
             (chunkPercent) => {
-              if (!options.onProgress) return;
-              const uploadedBytes = start + ((end - start) * chunkPercent) / 100;
-              const overall = Math.min(95, Math.round((uploadedBytes / totalBytes) * 95));
-              options.onProgress(overall);
+              chunkLoaded[chunkIndex] = (chunkBytes * chunkPercent) / 100;
+              reportOverallProgress();
             }
           );
-          lastError = null;
-          break;
+          chunkLoaded[chunkIndex] = chunkBytes;
+          reportOverallProgress();
+          return;
         } catch (err) {
           lastError = err;
-          if (attempt < 3) {
+          chunkLoaded[chunkIndex] = 0;
+          if (err instanceof ApiError && err.status > 0 && err.status < 500 && err.status !== 429) {
+            throw err;
+          }
+          if (attempt < 4) {
             await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
           }
         }
       }
 
-      if (lastError) {
-        throw lastError;
+      throw lastError;
+    };
+
+    const concurrency = Math.min(4, effectiveTotalChunks);
+    let nextIndex = 0;
+
+    const worker = async () => {
+      while (nextIndex < effectiveTotalChunks) {
+        const current = nextIndex++;
+        await uploadSingleChunk(current);
       }
-    }
+    };
+
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
     options.onProgress?.(96);
 

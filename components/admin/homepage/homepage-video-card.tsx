@@ -47,7 +47,7 @@ export function HomepageVideoCard({ slot }: HomepageVideoCardProps) {
     description.trim() !== (slot.description ?? '').trim();
 
   const thumbnailSrc = getImageUrl(slot.thumbnail_path || slot.default_thumbnail_path);
-  const videoSrc = slot.video_path ? getImageUrl(slot.video_path) : null;
+  const videoSrc = slot.video_url || (slot.video_path ? getImageUrl(slot.video_path) : null);
   const isCustomThumb =
     Boolean(slot.thumbnail_path) && slot.thumbnail_path !== slot.default_thumbnail_path;
 
@@ -57,8 +57,8 @@ export function HomepageVideoCard({ slot }: HomepageVideoCardProps) {
       toast.error('Please select a valid video file (MP4, WEBM, OGG, or MOV).');
       return;
     }
-    if (file.size > 5 * 1024 * 1024 * 1024) {
-      toast.error('Video file must not exceed 5GB.');
+    if (file.size > 1024 * 1024 * 1024) {
+      toast.error('Video file must not exceed 1GB.');
       return;
     }
 
@@ -158,10 +158,22 @@ export function HomepageVideoCard({ slot }: HomepageVideoCardProps) {
 
         {videoSrc ? (
           <video
+            key={videoSrc}
             src={videoSrc}
             poster={thumbnailSrc}
             controls
             playsInline
+            preload="metadata"
+            onLoadedMetadata={(e) => {
+              e.currentTarget.defaultPlaybackRate = 1;
+              e.currentTarget.playbackRate = 1;
+            }}
+            onPlay={(e) => {
+              e.currentTarget.defaultPlaybackRate = 1;
+              if (e.currentTarget.playbackRate !== 1) {
+                e.currentTarget.playbackRate = 1;
+              }
+            }}
             className="h-full w-full object-contain bg-black"
           />
         ) : (

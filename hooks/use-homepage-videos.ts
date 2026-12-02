@@ -49,7 +49,7 @@ export function resolveHomepageVideo(
       title: slot.title?.trim() || DEFAULT_HOMEPAGE_VIDEO.title,
       description: slot.description?.trim() || DEFAULT_HOMEPAGE_VIDEO.description,
       thumbnailSrc: thumbPath ? getImageUrl(thumbPath) : DEFAULT_HOMEPAGE_VIDEO.thumbnailSrc,
-      videoSrc: slot.video_path ? getImageUrl(slot.video_path) : null,
+      videoSrc: slot.video_url || (slot.video_path ? getImageUrl(slot.video_path) : null),
       hasVideo: Boolean(slot.video_path),
     };
   }
