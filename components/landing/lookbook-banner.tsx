@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { Play, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { getImageUrl } from '@/lib/utils';
@@ -40,61 +39,38 @@ export const LookbookBanner: React.FC = () => {
           <div className="absolute inset-0 bg-radial-at-c from-transparent via-black/20 to-black/55" />
         </div>
 
-        <div className="relative z-10 flex min-h-95 w-full flex-col items-center justify-between px-6 py-12 text-center sm:min-h-110 sm:px-12 sm:py-16">
-          <div className="pointer-events-auto absolute bottom-8 left-8 hidden flex-col items-start text-left text-white/60 lg:flex">
-            <span className="text-[11px] font-semibold tracking-widest text-white/70 uppercase">
-              Beauty Rituals
-            </span>
-            <span className="text-sm font-bold text-white/90">Skin & Sillage Edition</span>
-            <Link
-              href="/products?category=perfumes-fragrances"
-              className="mt-1 text-[11px] font-bold text-secondary hover:underline"
-            >
-              Explore Scents →
-            </Link>
-          </div>
+          <div className="relative z-10 flex min-h-95 w-full flex-col items-center justify-center px-6 py-12 text-center sm:min-h-110 sm:px-12 sm:py-16">
+            <div className="mx-auto my-auto max-w-2xl space-y-5">
+              <div className="flex justify-center">
+                <DialogTrigger
+                  render={
+                    <Button
+                      type="button"
+                      size="icon"
+                      aria-label="Play beauty film"
+                      className="relative size-16 cursor-pointer rounded-full bg-secondary text-secondary-foreground shadow-2xl transition-all duration-300 ease-out hover:scale-105 hover:bg-secondary/90 sm:size-20"
+                    />
+                  }
+                >
+                  <span className="pointer-events-none absolute inset-0 rounded-full bg-secondary/30 opacity-75 animate-ping animation-duration-[2.5s]" />
+                  <Play className="ml-1 size-6 fill-current sm:size-7" />
+                </DialogTrigger>
+              </div>
 
-          <div className="h-4" />
+              <div className="space-y-2">
+                <span className="inline-block text-[10px] font-bold tracking-[0.25em] text-secondary uppercase drop-shadow-xs sm:text-[11px]">
+                  Beauty Film • The Alchemy of Glow
+                </span>
+                <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-white drop-shadow-md sm:text-3xl md:text-4xl">
+                  {video.title}
+                </h2>
+              </div>
 
-          <div className="mx-auto my-auto max-w-2xl space-y-5">
-            <div className="flex justify-center">
-              <DialogTrigger
-                render={
-                  <Button
-                    type="button"
-                    size="icon"
-                    aria-label="Play beauty film"
-                    className="relative size-16 cursor-pointer rounded-full bg-secondary text-secondary-foreground shadow-2xl transition-all duration-300 ease-out hover:scale-105 hover:bg-secondary/90 sm:size-20"
-                  />
-                }
-              >
-                <span className="pointer-events-none absolute inset-0 rounded-full bg-secondary/30 opacity-75 animate-ping animation-duration-[2.5s]" />
-                <Play className="ml-1 size-6 fill-current sm:size-7" />
-              </DialogTrigger>
+              <p className="mx-auto max-w-lg text-xs leading-relaxed font-normal text-white/95 drop-shadow-xs sm:text-sm">
+                {video.description}
+              </p>
             </div>
-
-            <div className="space-y-2">
-              <span className="inline-block text-[10px] font-bold tracking-[0.25em] text-secondary uppercase drop-shadow-xs sm:text-[11px]">
-                Beauty Film • The Alchemy of Glow
-              </span>
-              <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-white drop-shadow-md sm:text-3xl md:text-4xl">
-                {video.title}
-              </h2>
-            </div>
-
-            <p className="mx-auto max-w-lg text-xs leading-relaxed font-normal text-white/95 drop-shadow-xs sm:text-sm">
-              {video.description}
-            </p>
           </div>
-
-          <div className="flex items-center gap-3 pt-4 text-[10px] font-semibold tracking-wider text-white/70 uppercase drop-shadow-xs sm:text-[11px]">
-            <span>Clean Formulations</span>
-            <span className="size-1 rounded-full bg-white/40" />
-            <span>4K Cinema Audio</span>
-            <span className="size-1 rounded-full bg-white/40" />
-            <span>Botanical Beauty Atelier</span>
-          </div>
-        </div>
       </section>
 
       <DialogContent
