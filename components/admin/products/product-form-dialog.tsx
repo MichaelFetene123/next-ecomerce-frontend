@@ -143,8 +143,23 @@ function ProductFormDialogContent({
     if (stockQuantity === '' || isNaN(Number(stockQuantity)) || Number(stockQuantity) < 0) {
       errs.stock_quantity = 'Stock quantity must be a non-negative integer.';
     }
+    const totalImagesCount =
+      mode === 'create'
+        ? stagedFiles.length
+        : (product?.images?.length ?? 0) + stagedFiles.length;
+    if (totalImagesCount === 0) {
+      errs.images = 'At least one product image is required.';
+    }
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    if (Object.keys(errs).length > 0) {
+      if (errs.title || errs.category_id || errs.price || errs.stock_quantity) {
+        setActiveTab('general');
+      } else if (errs.images) {
+        setActiveTab('images');
+      }
+      return false;
+    }
+    return true;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -509,17 +524,29 @@ function ProductFormDialogContent({
         {activeTab === 'images' && (
           <div className="space-y-4">
             <div>
-              <h4 className="text-xs font-semibold text-foreground">Media Assets</h4>
+              <h4 className="text-xs font-semibold text-foreground">
+                Media Assets <span className="text-destructive">*</span>
+              </h4>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                Upload multiple product images. The first image serves as the main store catalog thumbnail.
+                Upload at least one product image. The first image serves as the main store catalog thumbnail.
               </p>
+              {errors.images && (
+                <p className="text-[11px] text-destructive flex items-center gap-1 mt-1.5">
+                  <AlertCircle className="w-3 h-3" /> {errors.images}
+                </p>
+              )}
             </div>
 
             <ImageManager
               productId={product?.id}
               existingImages={product?.images || []}
               stagedFiles={stagedFiles}
-              onStagedFilesChange={setStagedFiles}
+              onStagedFilesChange={(files) => {
+                setStagedFiles(files);
+                if (files.length > 0 && errors.images) {
+                  setErrors((prev) => ({ ...prev, images: '' }));
+                }
+              }}
             />
           </div>
         )}

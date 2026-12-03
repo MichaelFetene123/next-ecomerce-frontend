@@ -111,8 +111,23 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
     if (stockQuantity === '' || isNaN(Number(stockQuantity)) || Number(stockQuantity) < 0) {
       errs.stock_quantity = 'Stock quantity must be a non-negative integer.';
     }
+    const totalImagesCount =
+      mode === 'create'
+        ? stagedFiles.length
+        : (initialProduct?.images?.length ?? 0) + stagedFiles.length;
+    if (totalImagesCount === 0) {
+      errs.images = 'At least one product image is required.';
+    }
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    if (Object.keys(errs).length > 0) {
+      if (errs.title || errs.category_id || errs.price || errs.stock_quantity) {
+        setActiveTab('general');
+      } else if (errs.images) {
+        setActiveTab('images');
+      }
+      return false;
+    }
+    return true;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -510,17 +525,29 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
       {activeTab === 'images' && (
         <Card className="p-5 border-border shadow-none space-y-4">
           <div>
-            <h3 className="text-sm font-semibold text-foreground">Product Gallery</h3>
+            <h3 className="text-sm font-semibold text-foreground">
+              Product Gallery <span className="text-destructive">*</span>
+            </h3>
             <p className="text-xs text-muted-foreground">
-              Add product photos. The first image will be used as the store thumbnail.
+              Add at least one product photo. The first image will be used as the store thumbnail.
             </p>
+            {errors.images && (
+              <p className="text-[11px] text-destructive flex items-center gap-1 mt-1.5">
+                <AlertCircle className="w-3 h-3" /> {errors.images}
+              </p>
+            )}
           </div>
 
           <ImageManager
             productId={initialProduct?.id}
             existingImages={initialProduct?.images || []}
             stagedFiles={stagedFiles}
-            onStagedFilesChange={setStagedFiles}
+            onStagedFilesChange={(files) => {
+              setStagedFiles(files);
+              if (files.length > 0 && errors.images) {
+                setErrors((prev) => ({ ...prev, images: '' }));
+              }
+            }}
           />
         </Card>
       )}
