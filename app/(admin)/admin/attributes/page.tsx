@@ -169,6 +169,10 @@ export default function AdminAttributesPage() {
 
   const [search, setSearch] = useState('');
 
+  // Delete Attribute Confirmation Dialog
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteAttributeTarget, setDeleteAttributeTarget] = useState<ManagedAttribute | null>(null);
+
   // Create / Edit Attribute Dialog
   const [attrDialogOpen, setAttrDialogOpen] = useState(false);
   const [editingAttr, setEditingAttr] = useState<ManagedAttribute | null>(null);
@@ -235,8 +239,19 @@ export default function AdminAttributesPage() {
     setAttrDialogOpen(false);
   };
 
-  const handleDeleteAttribute = async (attr: ManagedAttribute) => {
-    await deleteAttributeMutation.mutateAsync(attr.id);
+  const handleDeleteAttribute = (attr: ManagedAttribute) => {
+    setDeleteAttributeTarget(attr);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteAttributeTarget) return;
+    try {
+      await deleteAttributeMutation.mutateAsync(deleteAttributeTarget.id);
+      setDeleteDialogOpen(false);
+    } catch {
+      // Error toast handled by mutation onError
+    }
   };
 
   const openEditValue = (attribute: ManagedAttribute, value: ManagedAttributeValue) => {
@@ -463,6 +478,45 @@ export default function AdminAttributesPage() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Attribute Confirmation Dialog */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete Attribute</DialogTitle>
+            <DialogDescription className="text-xs">
+              {deleteAttributeTarget
+                ? `Are you sure you want to delete "${deleteAttributeTarget.name}" and its ${deleteAttributeTarget.values?.length ?? 0} option(s)?`
+                : 'Are you sure you want to delete this attribute?'}
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={deleteAttributeMutation.isPending}
+              onClick={() => setDeleteDialogOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              disabled={deleteAttributeMutation.isPending}
+              onClick={handleConfirmDelete}
+              className="gap-1.5 cursor-pointer"
+            >
+              {deleteAttributeMutation.isPending && (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              )}
+              <span>Delete</span>
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
