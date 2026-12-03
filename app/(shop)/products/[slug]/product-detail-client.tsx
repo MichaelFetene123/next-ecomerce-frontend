@@ -277,7 +277,7 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
               </button>
               {openAccordion === 'specifications' && (
                 <div className="pb-6 text-sm text-muted-foreground leading-relaxed prose prose-sm dark:prose-invert max-w-none">
-                  {product.description || 'Pure botanical care formulated for daily skincare rituals and lasting radiance.'}
+                  {product.description?.trim() || 'No description provided.'}
                 </div>
               )}
             </div>
@@ -294,7 +294,7 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
               {openAccordion === 'shipping' && (
                 <div className="pb-6 text-sm text-muted-foreground leading-relaxed">
                   Complimentary local delivery across Arba Minch within 1-2 business days.
-                  All items are carefully sealed to preserve freshness during transit.
+                  All items are carefully sealed.
                 </div>
               )}
             </div>
