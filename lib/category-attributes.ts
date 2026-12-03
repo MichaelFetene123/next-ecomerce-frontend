@@ -8,35 +8,15 @@ interface CategoryAttributeGroup {
 const CATEGORY_ATTRIBUTE_GROUPS: CategoryAttributeGroup[] = [
   {
     keywords: ['perfume', 'fragrance', 'parfum', 'oud', 'mist', 'scent', 'cologne'],
-    attributeSlugs: ['bottle-volume', 'packaging', 'scent-family', 'concentration', 'gender'],
+    attributeSlugs: ['bottle-volume', 'packaging', 'scent-family', 'concentration', 'gender', 'color', 'size'],
   },
   {
     keywords: ['bra', 'bralette', 'intimate', 'lingerie', 'underwear'],
-    attributeSlugs: ['band-size', 'cup-size', 'color', 'underwire-type', 'padding-level', 'strap-style', 'material'],
-  },
-  {
-    keywords: ['bikini', 'swim'],
-    attributeSlugs: ['top-size', 'bottom-size', 'color', 'style', 'coverage', 'padding', 'material'],
-  },
-  {
-    keywords: ['shoe', 'footwear', 'boot', 'heel', 'sneaker', 'sandal'],
-    attributeSlugs: ['shoe-size', 'width', 'color', 'heel-height', 'closure-type', 'upper-material'],
-  },
-  {
-    keywords: ['dress', 'gown'],
-    attributeSlugs: ['size', 'color', 'length', 'fit', 'sleeve-style', 'neckline', 'fabric'],
-  },
-  {
-    keywords: ['t-shirt', 'tshirt', 'tee', 'shirt'],
-    attributeSlugs: ['size', 'color', 'fit', 'sleeve-length', 'neckline', 'fabric'],
-  },
-  {
-    keywords: ['pant', 'trouser', 'jean', 'denim', 'legging', 'apparel', 'clothing'],
-    attributeSlugs: ['waist-size', 'inseam-length', 'color', 'fit', 'rise', 'fabric-composition'],
+    attributeSlugs: ['band-size', 'cup-size', 'size', 'color', 'underwire-type', 'padding-level', 'strap-style', 'material'],
   },
   {
     keywords: ['lipstick', 'makeup', 'lip', 'cosmetic', 'skincare', 'serum', 'cream', 'cleanser', 'glow', 'lotion', 'scrub', 'body-care', 'oil'],
-    attributeSlugs: ['shade-color', 'finish', 'size', 'skin-type', 'coverage', 'formulation', 'waterproof'],
+    attributeSlugs: ['shade-color', 'color', 'finish', 'size', 'skin-type', 'coverage', 'formulation', 'waterproof'],
   },
 ];
 

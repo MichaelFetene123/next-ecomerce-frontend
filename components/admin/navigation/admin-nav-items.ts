@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   Package,
   FolderTree,
+  Tags,
   ShoppingBag,
   Users,
   CreditCard,
@@ -37,6 +38,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     href: '/admin/categories',
     icon: FolderTree,
     description: 'Taxonomy & category hierarchy',
+  },
+  {
+    title: 'Variants & Attributes',
+    href: '/admin/attributes',
+    icon: Tags,
+    description: 'Product attributes, option values & variations',
   },
   {
     title: 'Orders',
