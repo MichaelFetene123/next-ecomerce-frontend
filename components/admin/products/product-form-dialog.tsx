@@ -456,34 +456,47 @@ function ProductFormDialogContent({
                 No attributes configured in system.
               </div>
             ) : (
-              attributes.map((attr) => (
-                <div key={attr.id} className="space-y-2 p-3.5 rounded-xl border border-border bg-muted/10">
-                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5 text-primary" />
-                    {attr.name}
-                  </span>
+              attributes.map((attr) => {
+                const uniqueValues = Array.from(
+                  (attr.values ?? []).reduce((map, val) => {
+                    const key = val.value.trim().toLowerCase();
+                    const existing = map.get(key);
+                    if (!existing || selectedAttributeValueIds.includes(val.id)) {
+                      map.set(key, val);
+                    }
+                    return map;
+                  }, new Map<string, NonNullable<typeof attr.values>[number]>()).values()
+                );
 
-                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                    {attr.values?.map((val) => {
-                      const isSelected = selectedAttributeValueIds.includes(val.id);
-                      return (
-                        <button
-                          key={val.id}
-                          type="button"
-                          onClick={() => toggleAttributeValue(val.id)}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all ${isSelected
-                              ? 'bg-primary text-primary-foreground border-primary font-semibold shadow-2xs'
-                              : 'bg-background hover:bg-muted text-foreground border-input'
-                            }`}
-                        >
-                          {isSelected && <Check className="w-3 h-3" />}
-                          <span>{val.value}</span>
-                        </button>
-                      );
-                    })}
+                return (
+                  <div key={attr.id} className="space-y-2 p-3.5 rounded-xl border border-border bg-muted/10">
+                    <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                      <Tag className="w-3.5 h-3.5 text-primary dark:text-secondary" />
+                      {attr.name}
+                    </span>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                      {uniqueValues.map((val) => {
+                        const isSelected = selectedAttributeValueIds.includes(val.id);
+                        return (
+                          <button
+                            key={val.id}
+                            type="button"
+                            onClick={() => toggleAttributeValue(val.id)}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all cursor-pointer ${isSelected
+                                ? 'bg-primary text-primary-foreground border-primary dark:bg-secondary dark:text-secondary-foreground dark:border-secondary font-semibold shadow-2xs'
+                                : 'bg-background hover:bg-muted text-foreground border-input'
+                              }`}
+                          >
+                            {isSelected && <Check className="w-3 h-3" />}
+                            <span>{val.value}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         )}

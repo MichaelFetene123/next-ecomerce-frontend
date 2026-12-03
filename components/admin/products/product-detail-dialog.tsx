@@ -230,6 +230,24 @@ export function ProductDetailDialog({
 
             <div className="space-y-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Attributes &amp; Variations
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {defaultVariant?.attribute_values && defaultVariant.attribute_values.length > 0 ? (
+                  defaultVariant.attribute_values.map((av) => (
+                    <Badge key={av.id} variant="outline" className="text-[11px] font-medium">
+                      {av.attribute?.name ? `${av.attribute.name}: ` : ''}
+                      {av.value}
+                    </Badge>
+                  ))
+                ) : (
+                  <span className="text-muted-foreground">None</span>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 Description
               </p>
               <p className="text-xs leading-relaxed text-foreground/90 whitespace-pre-line">

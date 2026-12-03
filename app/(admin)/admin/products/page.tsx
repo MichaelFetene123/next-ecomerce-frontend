@@ -53,6 +53,12 @@ export default function AdminProductsPage() {
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
 
   const products = response?.data || [];
+  const activeFormProduct = formProduct
+    ? (products.find((p) => p.id === formProduct.id) ?? formProduct)
+    : null;
+  const activeDetailProduct = detailProduct
+    ? (products.find((p) => p.id === detailProduct.id) ?? detailProduct)
+    : null;
   const stats = response?.stats;
   const currentPage = response?.current_page ?? 1;
   const lastPage = response?.last_page ?? 1;
@@ -277,7 +283,7 @@ export default function AdminProductsPage() {
       <ProductFormDialog
         open={isFormDialogOpen}
         onOpenChange={setIsFormDialogOpen}
-        product={formProduct}
+        product={activeFormProduct}
         onSuccess={() => refetch()}
       />
 
@@ -297,7 +303,7 @@ export default function AdminProductsPage() {
 
       {/* Product Detail Modal */}
       <ProductDetailDialog
-        product={detailProduct}
+        product={activeDetailProduct}
         open={isDetailDialogOpen}
         onOpenChange={setIsDetailDialogOpen}
         onEdit={handleOpenEditDialog}

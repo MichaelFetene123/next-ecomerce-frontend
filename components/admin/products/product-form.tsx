@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Product, CreateProductInput, UpdateProductInput } from '@/types/catalog';
 import { useCategories } from '@/hooks/use-categories';
-import { useCreateProduct, useUpdateProduct } from '@/hooks/admin/products';
+import { useCreateProduct, useUpdateProduct, useAdminAttributes } from '@/hooks/admin/products';
 import { ImageManager } from './image-manager';
 import { slugify } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
@@ -20,6 +20,8 @@ import {
   Save,
   ArrowLeft,
   AlertCircle,
+  Tag,
+  Check,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -31,13 +33,14 @@ interface ProductFormProps {
 export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProps) {
   const router = useRouter();
   const { data: categories = [] } = useCategories();
+  const { data: attributes = [] } = useAdminAttributes();
   const createMutation = useCreateProduct();
   const updateMutation = useUpdateProduct(initialProduct?.id ?? 0);
 
   const defaultVariant = initialProduct?.variants?.find((v) => v.is_default) || initialProduct?.variants?.[0];
 
   // Active section tab
-  const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'images'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'attributes' | 'images'>('general');
 
   // Form states
   const [title, setTitle] = useState(initialProduct?.title ?? '');
@@ -65,7 +68,20 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
 
   // Staged files for new product creation
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
+  const [selectedAttributeValueIds, setSelectedAttributeValueIds] = useState<number[]>(() => {
+    const ids: number[] = [];
+    defaultVariant?.attribute_values?.forEach((av) => {
+      if (av.id) ids.push(av.id);
+    });
+    return ids;
+  });
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const toggleAttributeValue = (valId: number) => {
+    setSelectedAttributeValueIds((prev) =>
+      prev.includes(valId) ? prev.filter((id) => id !== valId) : [...prev, valId]
+    );
+  };
 
   const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
 
@@ -115,6 +131,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
         weight: weight ? Number(weight) : null,
         image_files: stagedFiles.length > 0 ? stagedFiles : undefined,
+        attribute_value_ids: selectedAttributeValueIds.length > 0 ? selectedAttributeValueIds : undefined,
       };
 
       try {
@@ -135,6 +152,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
         weight: weight ? Number(weight) : null,
+        attribute_value_ids: selectedAttributeValueIds,
       };
 
       try {
@@ -208,6 +226,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
           [
             { id: 'general', label: 'Basic Info', icon: Package },
             { id: 'pricing', label: 'Pricing & Inventory', icon: DollarSign },
+            { id: 'attributes', label: 'Attributes & Options', icon: Tag },
             { id: 'images', label: 'Images & Media', icon: ImageIcon },
           ] as const
         ).map((tab) => {
@@ -425,6 +444,65 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
               className="font-mono text-xs max-w-xs"
             />
           </div>
+        </Card>
+      )}
+
+      {/* Tab: Attributes & Options */}
+      {activeTab === 'attributes' && (
+        <Card className="p-5 border-border shadow-none max-w-3xl space-y-4">
+          <div>
+            <h4 className="text-xs font-semibold text-foreground">Product Variations & Attributes</h4>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Select applicable attribute values (Color, Storage, Size, RAM) that describe this variant.
+            </p>
+          </div>
+          {attributes.length === 0 ? (
+            <div className="p-4 text-center border border-dashed rounded-xl text-xs text-muted-foreground">
+              No attributes configured in system.
+            </div>
+          ) : (
+            attributes.map((attr) => {
+              const uniqueValues = Array.from(
+                (attr.values ?? []).reduce((map, val) => {
+                  const key = val.value.trim().toLowerCase();
+                  const existing = map.get(key);
+                  if (!existing || selectedAttributeValueIds.includes(val.id)) {
+                    map.set(key, val);
+                  }
+                  return map;
+                }, new Map<string, NonNullable<typeof attr.values>[number]>()).values()
+              );
+
+              return (
+                <div key={attr.id} className="space-y-2 p-3.5 rounded-xl border border-border bg-muted/10">
+                  <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-primary dark:text-secondary" />
+                    {attr.name}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {uniqueValues.map((val) => {
+                      const isSelected = selectedAttributeValueIds.includes(val.id);
+                      return (
+                        <button
+                          key={val.id}
+                          type="button"
+                          onClick={() => toggleAttributeValue(val.id)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all cursor-pointer ${
+                            isSelected
+                              ? 'bg-primary text-primary-foreground border-primary dark:bg-secondary dark:text-secondary-foreground dark:border-secondary font-semibold shadow-2xs'
+                              : 'bg-background hover:bg-muted text-foreground border-input'
+                          }`}
+                        >
+                          {isSelected && <Check className="w-3 h-3" />}
+                          <span>{val.value}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          )}
         </Card>
       )}
 
