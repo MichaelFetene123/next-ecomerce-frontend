@@ -93,7 +93,6 @@ function ProductFormDialogContent({
   const [stockQuantity, setStockQuantity] = useState(
     defaultVariant?.stock_quantity != null ? String(defaultVariant.stock_quantity) : '0'
   );
-  const [weight, setWeight] = useState(defaultVariant?.weight != null ? String(defaultVariant.weight) : '');
 
   // Attributes selection (array of attribute_value IDs)
   const [selectedAttributeValueIds, setSelectedAttributeValueIds] = useState<number[]>(() => {
@@ -176,7 +175,6 @@ function ProductFormDialogContent({
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
-        weight: weight ? Number(weight) : null,
         image_files: stagedFiles.length > 0 ? stagedFiles : undefined,
         attribute_value_ids: sanitizedAttributeValueIds.length > 0 ? sanitizedAttributeValueIds : undefined,
       };
@@ -207,7 +205,6 @@ function ProductFormDialogContent({
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
-        weight: weight ? Number(weight) : null,
         attribute_value_ids: sanitizedAttributeValueIds,
       };
 
@@ -446,22 +443,6 @@ function ProductFormDialogContent({
                   className="h-9 font-mono text-xs"
                 />
               </div>
-            </div>
-
-            <div className="space-y-1.5 pt-1">
-              <Label htmlFor="dialog_weight" className="text-xs font-semibold">
-                Item Weight (kg)
-              </Label>
-              <Input
-                id="dialog_weight"
-                type="number"
-                step="0.01"
-                min="0"
-                value={weight}
-                onChange={(e) => setWeight(e.target.value)}
-                placeholder="e.g. 2.15"
-                className="h-9 font-mono text-xs max-w-xs"
-              />
             </div>
           </div>
         )}

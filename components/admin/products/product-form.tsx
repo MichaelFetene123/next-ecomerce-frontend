@@ -63,9 +63,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
   const [stockQuantity, setStockQuantity] = useState<string>(
     defaultVariant?.stock_quantity != null ? String(defaultVariant.stock_quantity) : '0'
   );
-  const [weight, setWeight] = useState<string>(
-    defaultVariant?.weight != null ? String(defaultVariant.weight) : ''
-  );
 
   // Staged files for new product creation
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
@@ -146,7 +143,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
-        weight: weight ? Number(weight) : null,
         image_files: stagedFiles.length > 0 ? stagedFiles : undefined,
         attribute_value_ids: sanitizedAttributeValueIds.length > 0 ? sanitizedAttributeValueIds : undefined,
       };
@@ -176,7 +172,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
-        weight: weight ? Number(weight) : null,
         attribute_value_ids: sanitizedAttributeValueIds,
       };
 
@@ -452,22 +447,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
                 Leave empty if item is not on sale.
               </p>
             </div>
-          </div>
-
-          <div className="space-y-1.5 pt-2">
-            <Label htmlFor="weight" className="text-xs font-semibold">
-              Item Weight (kg)
-            </Label>
-            <Input
-              id="weight"
-              type="number"
-              step="0.01"
-              min="0"
-              value={weight}
-              onChange={(e) => setWeight(e.target.value)}
-              placeholder="e.g. 1.85 (used for shipping calculation)"
-              className="font-mono text-xs max-w-xs"
-            />
           </div>
         </Card>
       )}
