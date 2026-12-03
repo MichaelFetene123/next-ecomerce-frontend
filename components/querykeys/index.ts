@@ -4,6 +4,9 @@ export const HOMEPAGE_VIDEOS_QUERY_KEY = ['homepage-videos'] as const;
 export const CATEGORIES_QUERY_KEY = ['categories'] as const;
 export const PRODUCTS_QUERY_KEY = ['products'] as const;
 export const ORDERS_QUERY_KEY = ['orders'] as const;
+export const SHIPPING_INFO_QUERY_KEY = ['shipping-info'] as const;
+
+export const shippingInfoQueryKey = () => [...SHIPPING_INFO_QUERY_KEY] as const;
 
 export const homepageImagesQueryKey = () => [...HOMEPAGE_IMAGES_QUERY_KEY] as const;
 export const homepageVideosQueryKey = () => [...HOMEPAGE_VIDEOS_QUERY_KEY] as const;
@@ -26,3 +29,4 @@ export const adminCategoriesQueryKey = () => [...ADMIN_QUERY_KEY, 'categories'] 
 export const adminOrdersQueryKey = (params?: unknown) => [...ADMIN_QUERY_KEY, 'orders', params] as const;
 export const adminCustomersQueryKey = (params?: unknown) => [...ADMIN_QUERY_KEY, 'customers', params] as const;
 export const adminPaymentsQueryKey = (params?: unknown) => [...ADMIN_QUERY_KEY, 'payments', params] as const;
+export const adminShippingInfoQueryKey = () => [...ADMIN_QUERY_KEY, 'shipping-info'] as const;

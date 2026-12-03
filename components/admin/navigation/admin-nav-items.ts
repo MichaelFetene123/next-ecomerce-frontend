@@ -7,6 +7,7 @@ import {
   Users,
   CreditCard,
   Image as ImageIcon,
+  Settings,
   LucideIcon,
 } from 'lucide-react';
 
@@ -69,7 +70,18 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     icon: ImageIcon,
     description: 'Hero banner & department section images',
   },
+  {
+    title: 'Settings',
+    href: '/admin/settings/shipping',
+    icon: Settings,
+    description: 'Storefront shipping information & policies',
+  },
 ];
+
+const SEGMENT_LABELS: Record<string, string> = {
+  settings: 'Settings',
+  shipping: 'Shipping Information',
+};
 
 export function getAdminBreadcrumb(pathname: string): { label: string; href?: string }[] {
   const crumbs: { label: string; href?: string }[] = [{ label: 'Admin', href: '/admin' }];
@@ -87,7 +99,10 @@ export function getAdminBreadcrumb(pathname: string): { label: string; href?: st
     const isLast = index === parts.length - 1;
 
     crumbs.push({
-      label: matched ? matched.title : part.charAt(0).toUpperCase() + part.slice(1),
+      label:
+        SEGMENT_LABELS[part] ??
+        matched?.title ??
+        part.charAt(0).toUpperCase() + part.slice(1),
       href: isLast ? undefined : currentPath,
     });
   });

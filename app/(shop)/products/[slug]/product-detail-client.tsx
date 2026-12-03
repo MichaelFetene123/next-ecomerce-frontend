@@ -4,6 +4,7 @@ import React, { useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useProduct } from '@/hooks/use-product';
+import { useShippingInfo } from '@/hooks/use-shipping-info';
 import { useCartStore } from '@/hooks/use-cart';
 import { useRequireAuth } from '@/hooks/use-require-auth';
 import { ProductDetailSkeleton } from '@/components/skeletons/product-detail-skeleton';
@@ -19,6 +20,7 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
   const { slug } = use(params);
   const router = useRouter();
   const { data: product, isLoading, isError } = useProduct(slug);
+  const { data: shippingInfos = [], isLoading: isShippingLoading } = useShippingInfo();
   const { addItem, updateQuantity, items } = useCartStore();
   
   const requireAuth = useRequireAuth();
@@ -293,8 +295,27 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
               </button>
               {openAccordion === 'shipping' && (
                 <div className="pb-6 text-sm text-muted-foreground leading-relaxed">
-                  Complimentary local delivery across Arba Minch within 1-2 business days.
-                  All items are carefully sealed.
+                  {isShippingLoading ? (
+                    <div className="space-y-2 animate-pulse">
+                      <div className="h-3.5 w-full rounded bg-muted" />
+                      <div className="h-3.5 w-2/3 rounded bg-muted" />
+                    </div>
+                  ) : shippingInfos.length === 0 ? (
+                    <span>No shipping information available.</span>
+                  ) : shippingInfos.length === 1 ? (
+                    <p className="whitespace-pre-line">{shippingInfos[0].description}</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {shippingInfos.map((info) => (
+                        <div key={info.id} className="space-y-1">
+                          <h4 className="text-xs font-semibold uppercase tracking-wide text-foreground">
+                            {info.title}
+                          </h4>
+                          <p className="whitespace-pre-line">{info.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
