@@ -106,7 +106,6 @@ function ProductFormDialogContent({
 
   // Staged files for create mode
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
-  const [showAllAttributes, setShowAllAttributes] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
@@ -116,7 +115,7 @@ function ProductFormDialogContent({
     selectedCategory,
     categories,
     selectedAttributeValueIds,
-    showAllAttributes
+    false
   );
 
   // Title auto-slug in create mode
@@ -470,26 +469,13 @@ function ProductFormDialogContent({
         {/* TAB 3: Attributes & Options */}
         {activeTab === 'attributes' && (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h4 className="text-xs font-semibold text-foreground">Product Variations &amp; Attributes</h4>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  {isAttributesFiltered && selectedCategory
-                    ? `Showing attributes tailored for ${selectedCategory.name}.`
-                    : 'Select applicable cosmetics & fashion attributes for this product variant.'}
-                </p>
-              </div>
-              {attributes.length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowAllAttributes((prev) => !prev)}
-                  className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
-                >
-                  {showAllAttributes ? 'Filter by Category' : 'Show All Attributes'}
-                </Button>
-              )}
+            <div>
+              <h4 className="text-xs font-semibold text-foreground">Product Variations &amp; Attributes</h4>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                {isAttributesFiltered && selectedCategory
+                  ? `Showing attributes tailored for ${selectedCategory.name}.`
+                  : 'Select applicable cosmetics & fashion attributes for this product variant.'}
+              </p>
             </div>
 
             {visibleAttributes.length === 0 ? (
