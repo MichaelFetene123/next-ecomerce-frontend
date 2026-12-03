@@ -84,7 +84,7 @@ export function ProductTableRow({
         <div className="flex items-center gap-3 min-w-56">
           <button
             type="button"
-            className="w-10 h-10 rounded-lg overflow-hidden bg-muted shrink-0 border border-border group-hover:border-primary/60 transition-colors text-left cursor-pointer"
+            className="w-10 h-10 rounded-lg overflow-hidden bg-muted shrink-0 border border-border group-hover:border-primary/60 dark:group-hover:border-secondary/60 transition-colors text-left cursor-pointer"
           >
             <img
               src={image}
@@ -95,7 +95,7 @@ export function ProductTableRow({
           <div className="min-w-0">
             <button
               type="button"
-              className="font-semibold text-foreground truncate block hover:text-primary transition-colors text-xs text-left cursor-pointer"
+              className="font-semibold text-foreground truncate block hover:text-primary dark:hover:text-secondary transition-colors text-xs text-left cursor-pointer"
             >
               {product.title}
             </button>
