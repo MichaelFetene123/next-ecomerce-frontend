@@ -117,7 +117,7 @@ export interface CreateProductInput {
   title: string;
   slug?: string;
   category_id: number;
-  description?: string;
+  description?: string | null;
   is_active?: boolean;
   is_featured?: boolean;
   meta_title?: string;
@@ -136,7 +136,7 @@ export interface UpdateProductInput {
   title?: string;
   slug?: string;
   category_id?: number;
-  description?: string;
+  description?: string | null;
   is_active?: boolean;
   is_featured?: boolean;
   meta_title?: string;
