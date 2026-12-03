@@ -137,7 +137,7 @@ export function ProductTableRow({
         <button
           type="button"
           onClick={() => onEditStock(product)}
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
             stock <= 0
               ? 'bg-destructive/10 text-destructive hover:bg-destructive/20'
               : stock <= 5
@@ -179,7 +179,7 @@ export function ProductTableRow({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                className="rounded-lg h-8 w-8 text-muted-foreground hover:text-foreground"
+                className="rounded-lg h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <MoreVertical className="w-4 h-4" />
               </Button>

@@ -49,9 +49,9 @@ function StockEditForm({
   };
 
   return (
-    <DialogContent className="max-w-md">
+    <>
       <DialogHeader>
-        <div className="flex items-center gap-2 text-primary mb-1">
+        <div className="flex items-center gap-2 text-primary dark:text-secondary mb-1">
           <PackageCheck className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">Quick Inventory Adjustment</span>
         </div>
@@ -137,16 +137,22 @@ function StockEditForm({
           </Button>
         </DialogFooter>
       </form>
-    </DialogContent>
+    </>
   );
 }
 
 export function StockEditDialog({ product, open, onOpenChange }: StockEditDialogProps) {
-  if (!product) return null;
-
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <StockEditForm key={`${product.id}-${open}`} product={product} onOpenChange={onOpenChange} />
+    <Dialog open={open && Boolean(product)} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        {product && (
+          <StockEditForm
+            key={`${product.id}-${open ? 'open' : 'closed'}`}
+            product={product}
+            onOpenChange={onOpenChange}
+          />
+        )}
+      </DialogContent>
     </Dialog>
   );
 }
