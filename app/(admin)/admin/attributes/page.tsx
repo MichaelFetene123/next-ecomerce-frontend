@@ -12,7 +12,7 @@ import {
   useUpdateAttribute,
   useUpdateAttributeValue,
 } from '@/hooks/admin/use-admin-attributes';
-import { AdminTableSkeleton } from '@/components/skeletons/admin/admin-table-skeleton';
+import { AdminAttributesSkeleton } from '@/components/skeletons/admin/admin-attributes-skeleton';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -339,7 +339,7 @@ export default function AdminAttributesPage() {
 
       {/* Content */}
       {isLoading ? (
-        <AdminTableSkeleton rows={6} />
+        <AdminAttributesSkeleton cards={6} />
       ) : isError ? (
         <Card className="p-8 text-center space-y-3 border-destructive/20">
           <h3 className="font-bold text-sm text-destructive">Failed to load attributes</h3>
