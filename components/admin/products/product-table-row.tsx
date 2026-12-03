@@ -21,7 +21,6 @@ import {
   Edit3,
   Trash2,
   Star,
-  Package,
   ArrowUpDown,
 } from 'lucide-react';
 
@@ -192,14 +191,6 @@ export function ProductTableRow({
             >
               <Edit3 className="w-3.5 h-3.5 text-muted-foreground" />
               <span>Edit Details</span>
-            </DropdownMenuItem>
-
-            <DropdownMenuItem
-              onClick={() => onEditStock(product)}
-              className="flex items-center gap-2 cursor-pointer"
-            >
-              <Package className="w-3.5 h-3.5 text-muted-foreground" />
-              <span>Adjust Inventory</span>
             </DropdownMenuItem>
 
             <DropdownMenuItem
