@@ -24,7 +24,6 @@ import { filterAttributesForCategory } from '@/lib/category-attributes';
 import { slugify } from '@/lib/utils';
 import {
   Package,
-  DollarSign,
   Image as ImageIcon,
   Save,
   AlertCircle,
@@ -75,7 +74,7 @@ function ProductFormDialogContent({
   const defaultVariant = product?.variants?.find((v) => v.is_default) || product?.variants?.[0];
 
   // Tab navigation
-  const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'attributes' | 'images'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'attributes' | 'images'>('general');
 
   // Basic Info
   const [title, setTitle] = useState(product?.title ?? '');
@@ -257,7 +256,6 @@ function ProductFormDialogContent({
         {(
           [
             { id: 'general', label: 'Basic Info', icon: Package },
-            { id: 'pricing', label: 'Pricing & Stock', icon: DollarSign },
             { id: 'attributes', label: 'Attributes & Options', icon: Tag },
             { id: 'images', label: 'Images & Media', icon: ImageIcon },
           ] as const
@@ -270,8 +268,8 @@ function ProductFormDialogContent({
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${isSelected
-                  ? 'bg-primary text-primary-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -344,6 +342,70 @@ function ProductFormDialogContent({
               />
             </div>
 
+            {/* Pricing & Stock */}
+            <div className="space-y-4 pt-2 border-t border-border">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="dialog_stock" className="text-xs font-semibold">
+                    Inventory Stock Units <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="dialog_stock"
+                    type="number"
+                    min="0"
+                    value={stockQuantity}
+                    onChange={(e) => setStockQuantity(e.target.value)}
+                    placeholder="e.g. 25"
+                    className={`h-9 font-mono text-xs ${errors.stock_quantity ? 'border-destructive' : ''}`}
+                  />
+                  {errors.stock_quantity && (
+                    <p className="text-[11px] text-destructive flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" /> {errors.stock_quantity}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="dialog_price" className="text-xs font-semibold">
+                    Selling Price (ETB) <span className="text-destructive">*</span>
+                  </Label>
+                  <Input
+                    id="dialog_price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    placeholder="e.g. 2499.00"
+                    className={`h-9 font-mono text-xs ${errors.price ? 'border-destructive' : ''}`}
+                  />
+                  {errors.price && (
+                    <p className="text-[11px] text-destructive flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" /> {errors.price}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="dialog_compare_price" className="text-xs font-semibold">
+                    Compare-at / Original Price (ETB)
+                  </Label>
+                  <Input
+                    id="dialog_compare_price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={compareAtPrice}
+                    onChange={(e) => setCompareAtPrice(e.target.value)}
+                    placeholder="e.g. 2799.00 (optional discount baseline)"
+                    className="h-9 font-mono text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* Visibility & Featured Toggles */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="p-3.5 rounded-xl border border-border bg-muted/20 flex items-center justify-between gap-3">
@@ -381,73 +443,7 @@ function ProductFormDialogContent({
           </div>
         )}
 
-        {/* TAB 2: Pricing & Stock */}
-        {activeTab === 'pricing' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="dialog_stock" className="text-xs font-semibold">
-                  Inventory Stock Units <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="dialog_stock"
-                  type="number"
-                  min="0"
-                  value={stockQuantity}
-                  onChange={(e) => setStockQuantity(e.target.value)}
-                  placeholder="e.g. 25"
-                  className={`h-9 font-mono text-xs ${errors.stock_quantity ? 'border-destructive' : ''}`}
-                />
-                {errors.stock_quantity && (
-                  <p className="text-[11px] text-destructive flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.stock_quantity}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-              <div className="space-y-1.5">
-                <Label htmlFor="dialog_price" className="text-xs font-semibold">
-                  Selling Price (ETB) <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="dialog_price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  placeholder="e.g. 2499.00"
-                  className={`h-9 font-mono text-xs ${errors.price ? 'border-destructive' : ''}`}
-                />
-                {errors.price && (
-                  <p className="text-[11px] text-destructive flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.price}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="dialog_compare_price" className="text-xs font-semibold">
-                  Compare-at / Original Price (ETB)
-                </Label>
-                <Input
-                  id="dialog_compare_price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={compareAtPrice}
-                  onChange={(e) => setCompareAtPrice(e.target.value)}
-                  placeholder="e.g. 2799.00 (optional discount baseline)"
-                  className="h-9 font-mono text-xs"
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 3: Attributes & Options */}
+        {/* TAB 2: Attributes & Options */}
         {activeTab === 'attributes' && (
           <div className="space-y-5">
             <div>
@@ -492,8 +488,8 @@ function ProductFormDialogContent({
                             type="button"
                             onClick={() => toggleAttributeValue(val.id)}
                             className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg border transition-all cursor-pointer ${isSelected
-                                ? 'bg-primary text-primary-foreground border-primary dark:bg-secondary dark:text-secondary-foreground dark:border-secondary font-semibold shadow-2xs'
-                                : 'bg-background hover:bg-muted text-foreground border-input'
+                              ? 'bg-primary text-primary-foreground border-primary dark:bg-secondary dark:text-secondary-foreground dark:border-secondary font-semibold shadow-2xs'
+                              : 'bg-background hover:bg-muted text-foreground border-input'
                               }`}
                           >
                             {isSelected && <Check className="w-3 h-3" />}
