@@ -54,6 +54,8 @@ export function useAdminProducts(params: AdminProductFilterParams = {}) {
       return response.data;
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchInterval: 10_000,
   });
 }
 
@@ -70,6 +72,7 @@ export function useAdminProduct(id: number | string | undefined) {
     },
     enabled: Boolean(id),
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 
