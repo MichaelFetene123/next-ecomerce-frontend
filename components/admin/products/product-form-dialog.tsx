@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 import { Product, CreateProductInput, UpdateProductInput } from '@/types/catalog';
 import { useCategories } from '@/hooks/use-categories';
 import {
@@ -24,7 +25,6 @@ import {
   Package,
   DollarSign,
   Image as ImageIcon,
-  Globe,
   Save,
   AlertCircle,
   Tag,
@@ -74,7 +74,7 @@ function ProductFormDialogContent({
   const defaultVariant = product?.variants?.find((v) => v.is_default) || product?.variants?.[0];
 
   // Tab navigation
-  const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'attributes' | 'images' | 'seo'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'attributes' | 'images'>('general');
 
   // Basic Info
   const [title, setTitle] = useState(product?.title ?? '');
@@ -85,7 +85,6 @@ function ProductFormDialogContent({
   const [isFeatured, setIsFeatured] = useState<boolean>(product ? Boolean(product.is_featured) : false);
 
   // Variant fields
-  const [sku, setSku] = useState(defaultVariant?.sku ?? '');
   const [price, setPrice] = useState(defaultVariant?.price != null ? String(defaultVariant.price) : '');
   const [compareAtPrice, setCompareAtPrice] = useState(
     defaultVariant?.compare_at_price != null ? String(defaultVariant.compare_at_price) : ''
@@ -110,20 +109,11 @@ function ProductFormDialogContent({
 
   const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
 
-  // Title auto-slug & auto-SKU in create mode
+  // Title auto-slug in create mode
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (mode === 'create') {
-      const generatedSlug = slugify(val);
-      setSlug(generatedSlug);
-
-      if (!sku) {
-        const generatedSku = val
-          .toUpperCase()
-          .replace(/[^A-Z0-9]+/g, '-')
-          .slice(0, 12);
-        setSku(generatedSku ? `SKU-${generatedSku}` : '');
-      }
+      setSlug(slugify(val));
     }
   };
 
@@ -137,7 +127,6 @@ function ProductFormDialogContent({
     const errs: Record<string, string> = {};
     if (!title.trim()) errs.title = 'Product title is required.';
     if (!effectiveCategoryId) errs.category_id = 'Category selection is required.';
-    if (!sku.trim()) errs.sku = 'SKU is required.';
     if (!price || isNaN(Number(price)) || Number(price) < 0) {
       errs.price = 'Valid product price is required.';
     }
@@ -167,7 +156,6 @@ function ProductFormDialogContent({
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
-        sku: sku.trim().toUpperCase(),
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
@@ -191,7 +179,6 @@ function ProductFormDialogContent({
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
-        sku: sku.trim().toUpperCase(),
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
@@ -216,7 +203,7 @@ function ProductFormDialogContent({
       {/* Sticky Header */}
       <div className="px-6 py-4 border-b border-border bg-card shrink-0 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary dark:bg-secondary/15 dark:text-secondary flex items-center justify-center shrink-0">
             <Package className="w-5 h-5" />
           </div>
           <div>
@@ -251,7 +238,6 @@ function ProductFormDialogContent({
             { id: 'pricing', label: 'Pricing & Stock', icon: DollarSign },
             { id: 'attributes', label: 'Attributes & Options', icon: Tag },
             { id: 'images', label: 'Images & Media', icon: ImageIcon },
-            { id: 'seo', label: 'Visibility & SEO', icon: Globe },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -335,6 +321,41 @@ function ProductFormDialogContent({
                 className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-xs shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
               />
             </div>
+
+            {/* Visibility & Featured Toggles */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div className="p-3.5 rounded-xl border border-border bg-muted/20 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Label htmlFor="dialog_status_switch" className="text-xs font-semibold text-foreground block cursor-pointer">
+                    {isActive ? 'Published / Active' : 'Draft'}
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground block">
+                    {isActive ? 'Discoverable by customers on store' : 'Hidden from storefront catalog'}
+                  </span>
+                </div>
+                <Switch
+                  id="dialog_status_switch"
+                  checked={isActive}
+                  onCheckedChange={setIsActive}
+                />
+              </div>
+
+              <div className="p-3.5 rounded-xl border border-border bg-muted/20 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <Label htmlFor="dialog_featured_switch" className="text-xs font-semibold text-foreground block cursor-pointer">
+                    Featured
+                  </Label>
+                  <span className="text-[11px] text-muted-foreground block">
+                    Spotlight on homepage curated showcase
+                  </span>
+                </div>
+                <Switch
+                  id="dialog_featured_switch"
+                  checked={isFeatured}
+                  onCheckedChange={setIsFeatured}
+                />
+              </div>
+            </div>
           </div>
         )}
 
@@ -342,24 +363,6 @@ function ProductFormDialogContent({
         {activeTab === 'pricing' && (
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="dialog_sku" className="text-xs font-semibold">
-                  Stock Keeping Unit (SKU) <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  id="dialog_sku"
-                  value={sku}
-                  onChange={(e) => setSku(e.target.value.toUpperCase())}
-                  placeholder="e.g. MBP-16-M3-SG"
-                  className={`h-9 font-mono text-xs ${errors.sku ? 'border-destructive' : ''}`}
-                />
-                {errors.sku && (
-                  <p className="text-[11px] text-destructive flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> {errors.sku}
-                  </p>
-                )}
-              </div>
-
               <div className="space-y-1.5">
                 <Label htmlFor="dialog_stock" className="text-xs font-semibold">
                   Inventory Stock Units <span className="text-destructive">*</span>
@@ -501,43 +504,6 @@ function ProductFormDialogContent({
               stagedFiles={stagedFiles}
               onStagedFilesChange={setStagedFiles}
             />
-          </div>
-        )}
-
-        {/* TAB 5: Visibility & SEO */}
-        {activeTab === 'seo' && (
-          <div className="space-y-5">
-            <div className="p-4 rounded-xl border border-border bg-muted/10 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-foreground block">Catalog Status</span>
-                  <span className="text-[11px] text-muted-foreground block">
-                    {isActive ? 'Published: Product is discoverable by customers' : 'Draft: Product is hidden from store catalog'}
-                  </span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="h-4 w-4 rounded border-input text-primary focus:ring-ring"
-                />
-              </div>
-
-              <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-semibold text-foreground block">Featured Showcase</span>
-                  <span className="text-[11px] text-muted-foreground block">
-                    Spotlight on the homepage curated catalog section
-                  </span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={isFeatured}
-                  onChange={(e) => setIsFeatured(e.target.checked)}
-                  className="h-4 w-4 rounded border-input text-primary focus:ring-ring"
-                />
-              </div>
-            </div>
           </div>
         )}
       </form>

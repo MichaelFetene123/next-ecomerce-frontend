@@ -93,7 +93,7 @@ export function useCreateProduct() {
         if (input.meta_title) formData.append('meta_title', input.meta_title);
         if (input.meta_description) formData.append('meta_description', input.meta_description);
 
-        formData.append('sku', input.sku);
+        if (input.sku) formData.append('sku', input.sku);
         formData.append('price', String(input.price));
         if (input.compare_at_price != null) {
           formData.append('compare_at_price', String(input.compare_at_price));

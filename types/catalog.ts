@@ -48,7 +48,7 @@ export interface ProductImage {
 export interface ProductVariant {
   id: number;
   product_id: number;
-  sku: string;
+  sku?: string;
   price: number;
   compare_at_price: number | null;
   stock_quantity: number;
@@ -122,7 +122,7 @@ export interface CreateProductInput {
   is_featured?: boolean;
   meta_title?: string;
   meta_description?: string;
-  sku: string;
+  sku?: string;
   price: number;
   compare_at_price?: number | null;
   stock_quantity: number;

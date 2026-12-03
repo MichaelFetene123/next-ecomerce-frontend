@@ -11,12 +11,12 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import {
   Package,
   DollarSign,
   Image as ImageIcon,
-  Globe,
   Save,
   ArrowLeft,
   AlertCircle,
@@ -37,7 +37,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
   const defaultVariant = initialProduct?.variants?.find((v) => v.is_default) || initialProduct?.variants?.[0];
 
   // Active section tab
-  const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'images' | 'seo'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'pricing' | 'images'>('general');
 
   // Form states
   const [title, setTitle] = useState(initialProduct?.title ?? '');
@@ -50,7 +50,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
   const [isFeatured, setIsFeatured] = useState<boolean>(initialProduct?.is_featured ?? false);
 
   // Variant fields
-  const [sku, setSku] = useState(defaultVariant?.sku ?? '');
   const [price, setPrice] = useState<string>(
     defaultVariant?.price != null ? String(defaultVariant.price) : ''
   );
@@ -70,20 +69,11 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
 
   const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
 
-  // Auto-generate slug and SKU from title if empty
+  // Auto-generate slug from title if empty
   const handleTitleChange = (val: string) => {
     setTitle(val);
     if (mode === 'create') {
-      const generatedSlug = slugify(val);
-      setSlug(generatedSlug);
-
-      if (!sku) {
-        const generatedSku = val
-          .toUpperCase()
-          .replace(/[^A-Z0-9]+/g, '-')
-          .slice(0, 12);
-        setSku(generatedSku ? `SKU-${generatedSku}` : '');
-      }
+      setSlug(slugify(val));
     }
   };
 
@@ -91,7 +81,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
     const errs: Record<string, string> = {};
     if (!title.trim()) errs.title = 'Product title is required.';
     if (!effectiveCategoryId) errs.category_id = 'Category selection is required.';
-    if (!sku.trim()) errs.sku = 'SKU is required.';
     if (!price || isNaN(Number(price)) || Number(price) < 0) {
       errs.price = 'Valid product price is required.';
     }
@@ -121,7 +110,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
-        sku: sku.trim().toUpperCase(),
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
@@ -143,7 +131,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
-        sku: sku.trim().toUpperCase(),
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
@@ -222,7 +209,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
             { id: 'general', label: 'Basic Info', icon: Package },
             { id: 'pricing', label: 'Pricing & Inventory', icon: DollarSign },
             { id: 'images', label: 'Images & Media', icon: ImageIcon },
-            { id: 'seo', label: 'Visibility & SEO', icon: Globe },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -232,11 +218,10 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors shrink-0 ${
-                isActiveTab
+              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors shrink-0 ${isActiveTab
                   ? 'bg-primary text-primary-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-              }`}
+                }`}
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{tab.label}</span>
@@ -321,33 +306,35 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
               </div>
 
               <div className="pt-2 border-t border-border space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-semibold block text-foreground">Catalog Status</span>
+                    <Label htmlFor="form_status_switch" className="text-xs font-semibold block text-foreground cursor-pointer">
+                      {isActive ? 'Published / Active' : 'Draft'}
+                    </Label>
                     <span className="text-[11px] text-muted-foreground block">
                       {isActive ? 'Visible to public shoppers' : 'Hidden from storefront'}
                     </span>
                   </div>
-                  <input
-                    type="checkbox"
+                  <Switch
+                    id="form_status_switch"
                     checked={isActive}
-                    onChange={(e) => setIsActive(e.target.checked)}
-                    className="h-4 w-4 rounded border-input text-primary focus:ring-ring"
+                    onCheckedChange={setIsActive}
                   />
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-xs font-semibold block text-foreground">Featured Showcase</span>
+                    <Label htmlFor="form_featured_switch" className="text-xs font-semibold block text-foreground cursor-pointer">
+                      Featured
+                    </Label>
                     <span className="text-[11px] text-muted-foreground block">
                       Highlight on home landing page
                     </span>
                   </div>
-                  <input
-                    type="checkbox"
+                  <Switch
+                    id="form_featured_switch"
                     checked={isFeatured}
-                    onChange={(e) => setIsFeatured(e.target.checked)}
-                    className="h-4 w-4 rounded border-input text-primary focus:ring-ring"
+                    onCheckedChange={setIsFeatured}
                   />
                 </div>
               </div>
@@ -360,24 +347,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
       {activeTab === 'pricing' && (
         <Card className="p-5 border-border shadow-none max-w-2xl space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="sku" className="text-xs font-semibold">
-                Stock Keeping Unit (SKU) <span className="text-destructive">*</span>
-              </Label>
-              <Input
-                id="sku"
-                value={sku}
-                onChange={(e) => setSku(e.target.value.toUpperCase())}
-                placeholder="e.g. MBP-16-M3-SG"
-                className={`font-mono text-xs ${errors.sku ? 'border-destructive' : ''}`}
-              />
-              {errors.sku && (
-                <p className="text-[11px] text-destructive flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3" /> {errors.sku}
-                </p>
-              )}
-            </div>
-
             <div className="space-y-1.5">
               <Label htmlFor="stock" className="text-xs font-semibold">
                 Stock Units in Inventory <span className="text-destructive">*</span>
@@ -475,15 +444,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
             stagedFiles={stagedFiles}
             onStagedFilesChange={setStagedFiles}
           />
-        </Card>
-      )}
-
-      {/* Tab: Visibility & SEO */}
-      {activeTab === 'seo' && (
-        <Card className="p-5 border-border shadow-none max-w-2xl">
-          <p className="text-xs text-muted-foreground">
-            SEO Meta Title and Description are automatically generated from the product title and description when saved.
-          </p>
         </Card>
       )}
     </form>
