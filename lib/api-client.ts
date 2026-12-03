@@ -115,6 +115,7 @@ export const apiClient = {
       const url = new URL(endpoint, BASE_URL);
       const xhr = new XMLHttpRequest();
       xhr.open("POST", url.toString(), true);
+      xhr.timeout = 0;
       xhr.withCredentials = true;
       xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
       xhr.setRequestHeader("Accept", "application/json");
@@ -156,7 +157,7 @@ export const apiClient = {
       xhr.onerror = () => {
         reject(
           new ApiError(
-            "Network error while uploading file. Please ensure the file is under 50MB and try again.",
+            "Network error while uploading file. Please check your connection and try again.",
             0,
             {}
           )
@@ -187,7 +188,11 @@ export const apiClient = {
       file.type ||
       (options.kind === "video" ? "video/mp4" : "image/jpeg");
 
-    const initialChunkSize = 10 * 1024 * 1024;
+    if (!getCookie("XSRF-TOKEN")) {
+      await initializeCsrf();
+    }
+
+    const initialChunkSize = 8 * 1024 * 1024;
     const totalChunks = Math.max(1, Math.ceil(file.size / initialChunkSize));
 
     const initRes = await apiClient.post<{
@@ -259,7 +264,7 @@ export const apiClient = {
       throw lastError;
     };
 
-    const concurrency = Math.min(4, effectiveTotalChunks);
+    const concurrency = Math.min(3, effectiveTotalChunks);
     let nextIndex = 0;
 
     const worker = async () => {

@@ -53,8 +53,9 @@ export function HomepageVideoCard({ slot }: HomepageVideoCardProps) {
 
   const handleVideoFile = async (file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith('video/')) {
-      toast.error('Please select a valid video file (MP4, WEBM, OGG, or MOV).');
+    const hasVideoExtension = /\.(mp4|m4v|webm|ogg|ogv|mov|mkv)$/i.test(file.name);
+    if (!file.type.startsWith('video/') && !hasVideoExtension) {
+      toast.error('Please select a valid video file (MP4, MKV, WEBM, OGG, or MOV).');
       return;
     }
     if (file.size > 1024 * 1024 * 1024) {
@@ -144,7 +145,7 @@ export function HomepageVideoCard({ slot }: HomepageVideoCardProps) {
         <input
           ref={videoInputRef}
           type="file"
-          accept="video/mp4,video/webm,video/ogg,video/quicktime"
+          accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-matroska,.mp4,.m4v,.webm,.ogg,.ogv,.mov,.mkv"
           className="hidden"
           onChange={(e) => handleVideoFile(e.target.files?.[0])}
         />
@@ -326,7 +327,7 @@ export function HomepageVideoCard({ slot }: HomepageVideoCardProps) {
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
             <span className="text-[11px] text-muted-foreground">
-              Video: MP4, WEBM, OGG, MOV up to 50MB · Thumbnail: PNG, JPG, WEBP up to 5MB
+              Video: MP4, MKV, WEBM, OGG, MOV up to 1GB · Thumbnail: PNG, JPG, WEBP
             </span>
 
             <Button
