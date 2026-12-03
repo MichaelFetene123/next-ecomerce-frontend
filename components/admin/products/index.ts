@@ -6,4 +6,5 @@ export * from './delete-product-dialog';
 export * from './image-manager';
 export * from './product-form';
 export * from './product-form-dialog';
+export * from './product-detail-dialog';
 

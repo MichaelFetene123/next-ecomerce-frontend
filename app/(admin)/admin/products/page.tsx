@@ -11,6 +11,7 @@ import {
   StockEditDialog,
   DeleteProductDialog,
   ProductFormDialog,
+  ProductDetailDialog,
 } from '@/components/admin/products';
 import { AdminTableSkeleton } from '@/components/skeletons/admin/admin-table-skeleton';
 import { Card } from '@/components/ui/card';
@@ -47,6 +48,9 @@ export default function AdminProductsPage() {
 
   const [deleteProductTarget, setDeleteProductTarget] = useState<Product | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+  const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
 
   const products = response?.data || [];
   const stats = response?.stats;
@@ -92,6 +96,11 @@ export default function AdminProductsPage() {
   const handleOpenDeleteDialog = (product: Product) => {
     setDeleteProductTarget(product);
     setIsDeleteDialogOpen(true);
+  };
+
+  const handleOpenDetailDialog = (product: Product) => {
+    setDetailProduct(product);
+    setIsDetailDialogOpen(true);
   };
 
   return (
@@ -202,6 +211,7 @@ export default function AdminProductsPage() {
                   <ProductTableRow
                     key={product.id}
                     product={product}
+                    onView={handleOpenDetailDialog}
                     onEdit={handleOpenEditDialog}
                     onEditStock={handleOpenStockDialog}
                     onDelete={handleOpenDeleteDialog}
@@ -283,6 +293,14 @@ export default function AdminProductsPage() {
         product={deleteProductTarget}
         open={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
+      />
+
+      {/* Product Detail Modal */}
+      <ProductDetailDialog
+        product={detailProduct}
+        open={isDetailDialogOpen}
+        onOpenChange={setIsDetailDialogOpen}
+        onEdit={handleOpenEditDialog}
       />
     </div>
   );

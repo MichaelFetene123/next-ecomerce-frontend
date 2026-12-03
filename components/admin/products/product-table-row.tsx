@@ -27,6 +27,7 @@ import {
 
 interface ProductTableRowProps {
   product: Product;
+  onView: (product: Product) => void;
   onEdit: (product: Product) => void;
   onEditStock: (product: Product) => void;
   onDelete: (product: Product) => void;
@@ -34,6 +35,7 @@ interface ProductTableRowProps {
 
 export function ProductTableRow({
   product,
+  onView,
   onEdit,
   onEditStock,
   onDelete,
@@ -73,14 +75,16 @@ export function ProductTableRow({
         </button>
       </td>
 
-      {/* Product Image & Title */}
-      <td className="p-4 pl-2">
+      {/* Product Image & Title (clickable Product column only) */}
+      <td
+        onClick={() => onView(product)}
+        className="p-4 pl-2 cursor-pointer"
+        title="Click to view product details"
+      >
         <div className="flex items-center gap-3 min-w-56">
           <button
             type="button"
-            onClick={() => onEdit(product)}
-            className="w-10 h-10 rounded-lg overflow-hidden bg-muted shrink-0 border border-border hover:border-primary/60 transition-colors text-left"
-            title="Click to edit product"
+            className="w-10 h-10 rounded-lg overflow-hidden bg-muted shrink-0 border border-border group-hover:border-primary/60 transition-colors text-left cursor-pointer"
           >
             <img
               src={image}
@@ -91,9 +95,7 @@ export function ProductTableRow({
           <div className="min-w-0">
             <button
               type="button"
-              onClick={() => onEdit(product)}
-              className="font-semibold text-foreground truncate block hover:text-primary transition-colors text-xs text-left"
-              title="Click to edit product"
+              className="font-semibold text-foreground truncate block hover:text-primary transition-colors text-xs text-left cursor-pointer"
             >
               {product.title}
             </button>
