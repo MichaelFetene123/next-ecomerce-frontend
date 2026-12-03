@@ -6,6 +6,7 @@ import { Product, CreateProductInput, UpdateProductInput } from '@/types/catalog
 import { useCategories } from '@/hooks/use-categories';
 import { useCreateProduct, useUpdateProduct, useAdminAttributes } from '@/hooks/admin/products';
 import { ImageManager } from './image-manager';
+import { filterAttributesForCategory } from '@/lib/category-attributes';
 import { slugify } from '@/lib/utils';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -75,6 +76,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
     });
     return ids;
   });
+  const [showAllAttributes, setShowAllAttributes] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const toggleAttributeValue = (valId: number) => {
@@ -84,6 +86,14 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
   };
 
   const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
+  const selectedCategory = categories.find((c) => Number(c.id) === Number(effectiveCategoryId));
+  const { visibleAttributes, isFiltered: isAttributesFiltered } = filterAttributesForCategory(
+    attributes,
+    selectedCategory,
+    categories,
+    selectedAttributeValueIds,
+    showAllAttributes
+  );
 
   // Auto-generate slug from title if empty
   const handleTitleChange = (val: string) => {
@@ -119,6 +129,14 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
 
     if (mode === 'create') {
       const generatedSlug = slug.trim() || slugify(title);
+      const validAttributeValueIds = new Set(
+        attributes.flatMap((attr) => (attr.values ?? []).map((val) => val.id))
+      );
+      const sanitizedAttributeValueIds =
+        validAttributeValueIds.size > 0
+          ? selectedAttributeValueIds.filter((id) => validAttributeValueIds.has(id))
+          : selectedAttributeValueIds;
+
       const payload: CreateProductInput = {
         title: title.trim(),
         slug: generatedSlug || undefined,
@@ -131,7 +149,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
         weight: weight ? Number(weight) : null,
         image_files: stagedFiles.length > 0 ? stagedFiles : undefined,
-        attribute_value_ids: selectedAttributeValueIds.length > 0 ? selectedAttributeValueIds : undefined,
+        attribute_value_ids: sanitizedAttributeValueIds.length > 0 ? sanitizedAttributeValueIds : undefined,
       };
 
       try {
@@ -141,6 +159,14 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         // Handled by mutation onError
       }
     } else {
+      const validAttributeValueIds = new Set(
+        attributes.flatMap((attr) => (attr.values ?? []).map((val) => val.id))
+      );
+      const sanitizedAttributeValueIds =
+        validAttributeValueIds.size > 0
+          ? selectedAttributeValueIds.filter((id) => validAttributeValueIds.has(id))
+          : selectedAttributeValueIds;
+
       const payload: UpdateProductInput = {
         title: title.trim(),
         slug: slug.trim() || undefined,
@@ -152,7 +178,7 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
         stock_quantity: Math.max(0, parseInt(stockQuantity) || 0),
         weight: weight ? Number(weight) : null,
-        attribute_value_ids: selectedAttributeValueIds,
+        attribute_value_ids: sanitizedAttributeValueIds,
       };
 
       try {
@@ -450,18 +476,33 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
       {/* Tab: Attributes & Options */}
       {activeTab === 'attributes' && (
         <Card className="p-5 border-border shadow-none max-w-3xl space-y-4">
-          <div>
-            <h4 className="text-xs font-semibold text-foreground">Product Variations & Attributes</h4>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Select applicable attribute values (Color, Storage, Size, RAM) that describe this variant.
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h4 className="text-xs font-semibold text-foreground">Product Variations &amp; Attributes</h4>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                {isAttributesFiltered && selectedCategory
+                  ? `Showing attributes tailored for ${selectedCategory.name}.`
+                  : 'Select applicable cosmetics & fashion attributes for this product variant.'}
+              </p>
+            </div>
+            {attributes.length > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShowAllAttributes((prev) => !prev)}
+                className="h-7 px-2.5 text-[11px] font-medium cursor-pointer"
+              >
+                {showAllAttributes ? 'Filter by Category' : 'Show All Attributes'}
+              </Button>
+            )}
           </div>
-          {attributes.length === 0 ? (
+          {visibleAttributes.length === 0 ? (
             <div className="p-4 text-center border border-dashed rounded-xl text-xs text-muted-foreground">
               No attributes configured in system.
             </div>
           ) : (
-            attributes.map((attr) => {
+            visibleAttributes.map((attr) => {
               const uniqueValues = Array.from(
                 (attr.values ?? []).reduce((map, val) => {
                   const key = val.value.trim().toLowerCase();
