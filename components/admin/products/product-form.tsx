@@ -64,10 +64,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
     defaultVariant?.weight != null ? String(defaultVariant.weight) : ''
   );
 
-  // SEO fields
-  const [metaTitle, setMetaTitle] = useState(initialProduct?.meta_title ?? '');
-  const [metaDescription, setMetaDescription] = useState(initialProduct?.meta_description ?? '');
-
   // Staged files for new product creation
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -125,8 +121,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
-        meta_title: metaTitle.trim() || undefined,
-        meta_description: metaDescription.trim() || undefined,
         sku: sku.trim().toUpperCase(),
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
@@ -149,8 +143,6 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
         description: description.trim() || undefined,
         is_active: isActive,
         is_featured: isFeatured,
-        meta_title: metaTitle.trim() || undefined,
-        meta_description: metaDescription.trim() || undefined,
         sku: sku.trim().toUpperCase(),
         price: Number(price),
         compare_at_price: compareAtPrice ? Number(compareAtPrice) : null,
@@ -488,40 +480,10 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
 
       {/* Tab: Visibility & SEO */}
       {activeTab === 'seo' && (
-        <Card className="p-5 border-border shadow-none max-w-2xl space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="meta_title" className="text-xs font-semibold">
-              Search Engine Meta Title
-            </Label>
-            <Input
-              id="meta_title"
-              value={metaTitle}
-              onChange={(e) => setMetaTitle(e.target.value)}
-              placeholder="e.g. Botanical Radiance Body Oil - Wende Cosmetics"
-              maxLength={255}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Recommended length: 50-60 characters ({metaTitle.length}/255).
-            </p>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="meta_description" className="text-xs font-semibold">
-              Search Engine Meta Description
-            </Label>
-            <textarea
-              id="meta_description"
-              rows={3}
-              value={metaDescription}
-              onChange={(e) => setMetaDescription(e.target.value)}
-              placeholder="Concise overview snippet shown in Google search results..."
-              maxLength={500}
-              className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-xs shadow-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Recommended length: 150-160 characters ({metaDescription.length}/500).
-            </p>
-          </div>
+        <Card className="p-5 border-border shadow-none max-w-2xl">
+          <p className="text-xs text-muted-foreground">
+            SEO Meta Title and Description are automatically generated from the product title and description when saved.
+          </p>
         </Card>
       )}
     </form>
