@@ -240,7 +240,7 @@ function ProductFormDialogContent({
   return (
     <DialogContent className="max-w-4xl w-[95vw] sm:w-[90vw] max-h-[92vh] flex flex-col p-0 overflow-hidden rounded-2xl border-border bg-card">
       {/* Sticky Header */}
-      <div className="px-6 py-4 border-b border-border bg-card shrink-0 flex items-center justify-between">
+      <div className="px-6 py-4 border-b border-border bg-card shrink-0 space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary dark:bg-secondary/15 dark:text-secondary flex items-center justify-center shrink-0">
             <Package className="w-5 h-5" />
@@ -265,6 +265,31 @@ function ProductFormDialogContent({
                 ? 'Add a new product to your inventory catalog with pricing, stock, attributes, and photos.'
                 : `Updating inventory item SKU ${defaultVariant?.sku || 'N/A'}.`}
             </DialogDescription>
+          </div>
+        </div>
+
+        {/* Compact Visibility & Featured Switches */}
+        <div className="flex flex-wrap items-center gap-5 pt-0.5">
+          <div className="flex items-center gap-2">
+            <Switch
+              id="dialog_status_switch"
+              checked={isActive}
+              onCheckedChange={setIsActive}
+            />
+            <Label htmlFor="dialog_status_switch" className="text-xs font-medium text-foreground cursor-pointer">
+              {isActive ? 'Active on storefront' : 'Draft (hidden)'}
+            </Label>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Switch
+              id="dialog_featured_switch"
+              checked={isFeatured}
+              onCheckedChange={setIsFeatured}
+            />
+            <Label htmlFor="dialog_featured_switch" className="text-xs font-medium text-foreground cursor-pointer">
+              Featured
+            </Label>
           </div>
         </div>
       </div>
@@ -416,41 +441,6 @@ function ProductFormDialogContent({
                     className="h-9 font-mono text-xs"
                   />
                 </div>
-              </div>
-            </div>
-
-            {/* Visibility & Featured Toggles */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <Label htmlFor="dialog_status_switch" className="text-xs font-semibold text-foreground block cursor-pointer">
-                    {isActive ? 'Published / Active' : 'Draft'}
-                  </Label>
-                  <span className="text-[11px] text-muted-foreground block">
-                    {isActive ? 'Discoverable by customers on store' : 'Hidden from storefront catalog'}
-                  </span>
-                </div>
-                <Switch
-                  id="dialog_status_switch"
-                  checked={isActive}
-                  onCheckedChange={setIsActive}
-                />
-              </div>
-
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <Label htmlFor="dialog_featured_switch" className="text-xs font-semibold text-foreground block cursor-pointer">
-                    Featured
-                  </Label>
-                  <span className="text-[11px] text-muted-foreground block">
-                    Spotlight on homepage curated showcase
-                  </span>
-                </div>
-                <Switch
-                  id="dialog_featured_switch"
-                  checked={isFeatured}
-                  onCheckedChange={setIsFeatured}
-                />
               </div>
             </div>
           </div>
