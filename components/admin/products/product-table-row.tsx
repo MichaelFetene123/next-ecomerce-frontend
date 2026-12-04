@@ -113,7 +113,9 @@ export function ProductTableRow({
       {/* Category */}
       <td className="p-4 text-xs text-muted-foreground whitespace-nowrap">
         <Badge variant="outline" className="text-[10px] font-medium py-0 h-5">
-          {product.category?.name || 'Unassigned'}
+          {product.category?.parent?.name
+            ? `${product.category.parent.name} › ${product.category.name}`
+            : product.category?.name || 'Unassigned'}
         </Badge>
       </td>
 
