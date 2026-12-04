@@ -112,11 +112,10 @@ export function ImageManager({
           handleFiles(e.dataTransfer.files);
         }}
         onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
-          isDragging
+        className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragging
             ? 'border-primary bg-primary/5'
             : 'border-border hover:border-primary/50 bg-muted/20 hover:bg-muted/40'
-        }`}
+          }`}
       >
         <input
           ref={fileInputRef}
@@ -140,7 +139,7 @@ export function ImageManager({
               {isUploading ? 'Uploading images to server...' : 'Click or drag & drop product images'}
             </p>
             <p className="text-[11px] text-muted-foreground">
-              Supports PNG, JPG, WEBP, SVG up to 5MB each.
+              Supports PNG, JPG, WEBP, SVG (large images upload in chunks &amp; auto-optimize).
             </p>
           </div>
         </div>
@@ -224,26 +223,26 @@ export function ImageManager({
           </span>
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
             {stagedFiles.map((file, idx) => (
-                <div
-                  key={`${file.name}-${idx}`}
-                  className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-card shadow-2xs"
-                >
-                  <img
-                    src={stagedPreviewUrls[idx]}
-                    alt={file.name}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-muted/80 backdrop-blur-xs text-foreground text-[10px] font-mono truncate max-w-28">
-                    {file.name}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveStaged(idx)}
-                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-destructive text-destructive-foreground flex items-center justify-center opacity-90 hover:opacity-100 shadow-xs"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+              <div
+                key={`${file.name}-${idx}`}
+                className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-card shadow-2xs"
+              >
+                <img
+                  src={stagedPreviewUrls[idx]}
+                  alt={file.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-muted/80 backdrop-blur-xs text-foreground text-[10px] font-mono truncate max-w-28">
+                  {file.name}
                 </div>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveStaged(idx)}
+                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-destructive text-destructive-foreground flex items-center justify-center opacity-90 hover:opacity-100 shadow-xs"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
             ))}
           </div>
         </div>

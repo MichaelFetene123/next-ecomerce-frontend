@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/lib/api-client';
+import { apiClient, CHUNKED_UPLOAD_THRESHOLD } from '@/lib/api-client';
 import {
   adminProductsQueryKey,
   adminProductDetailQueryKey,
@@ -104,45 +104,54 @@ export function useCreateProduct() {
         formData.append('stock_quantity', String(input.stock_quantity));
         if (input.weight != null) formData.append('weight', String(input.weight));
 
-        input.image_files.forEach((file) => {
-          formData.append('image_files[]', file);
-        });
-
-        if (input.image_paths && input.image_paths.length > 0) {
-          input.image_paths.forEach((path) => {
-            formData.append('image_paths[]', path);
-          });
+        const stagedPaths = [...(input.image_paths ?? [])];
+        for (const file of input.image_files) {
+          if (file.size > CHUNKED_UPLOAD_THRESHOLD) {
+            const uploaded = await apiClient.uploadChunked(file, {
+              kind: 'image',
+              subDirectory: 'products',
+            });
+            stagedPaths.push(uploaded.path);
+          } else {
+            formData.append('image_files[]', file);
+          }
         }
 
-        if (input.attribute_value_ids && input.attribute_value_ids.length > 0) {
-          input.attribute_value_ids.forEach((id) => {
-            formData.append('attribute_value_ids[]', String(id));
-          });
-        }
+            if (stagedPaths.length > 0) {
+              stagedPaths.forEach((path) => {
+                formData.append('image_paths[]', path);
+              });
+            }
 
-        const response = await apiClient.post<{ data: Product; message: string }>(
-          '/api/admin/products',
-          formData
-        );
-        return response.data.data;
-      }
+            if (input.attribute_value_ids && input.attribute_value_ids.length > 0) {
+              input.attribute_value_ids.forEach((id) => {
+                formData.append('attribute_value_ids[]', String(id));
+              });
+            }
+
+            const response = await apiClient.post<{ data: Product; message: string }>(
+              '/api/admin/products',
+              formData
+            );
+            return response.data.data;
+          }
 
       // JSON payload
       const response = await apiClient.post<{ data: Product; message: string }>(
-        '/api/admin/products',
-        input
-      );
-      return response.data.data;
-    },
-    onSuccess: (newProduct) => {
-      queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
-      queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
-      toast.success(`Product "${newProduct.title}" created successfully.`);
-    },
-    onError: (error: unknown) => {
-      toast.error(getApiErrorMessage(error, 'Failed to create product.'));
-    },
+            '/api/admin/products',
+            input
+          );
+          return response.data.data;
+        },
+        onSuccess: (newProduct) => {
+          queryClient.invalidateQueries({ queryKey: ['admin', 'products'] });
+          queryClient.invalidateQueries({ queryKey: PRODUCTS_QUERY_KEY });
+          queryClient.invalidateQueries({ queryKey: adminStatsQueryKey() });
+          toast.success(`Product "${newProduct.title}" created successfully.`);
+        },
+          onError: (error: unknown) => {
+            toast.error(getApiErrorMessage(error, 'Failed to create product.'));
+          },
   });
 }
 
@@ -290,7 +299,6 @@ export function useUploadProductImages(productId: number | string) {
 
   return useMutation({
     mutationFn: async (files: File[]): Promise<ProductImage[]> => {
-      const { CHUNKED_UPLOAD_THRESHOLD } = await import('@/lib/api-client');
       const formData = new FormData();
 
       for (const file of files) {
