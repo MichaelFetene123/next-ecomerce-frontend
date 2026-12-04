@@ -294,6 +294,7 @@ export default function AdminCategoriesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<AdminCategory | null>(null);
   const [lockedParent, setLockedParent] = useState<AdminCategory | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<AdminCategory | null>(null);
   const [collapsedParents, setCollapsedParents] = useState<Record<number, boolean>>({});
 
   const { rootCategories, childrenByParentId } = useMemo(() => {
@@ -338,10 +339,12 @@ export default function AdminCategoriesPage() {
     setDialogOpen(true);
   };
 
-  const handleDelete = async (category: AdminCategory) => {
+  const handleConfirmDelete = async () => {
+    if (!deletingCategory) return;
     try {
-      await deleteMutation.mutateAsync(category.id);
-      toast.success(`Deleted "${category.name}".`);
+      await deleteMutation.mutateAsync(deletingCategory.id);
+      toast.success(`Deleted "${deletingCategory.name}".`);
+      setDeletingCategory(null);
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, 'Cannot delete this category.'));
     }
@@ -510,7 +513,7 @@ export default function AdminCategoriesPage() {
                                   Add Subcategory
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
-                                  onClick={() => handleDelete(root)}
+                                  onClick={() => setDeletingCategory(root)}
                                   className="cursor-pointer text-destructive focus:text-destructive"
                                 >
                                   Delete
@@ -579,7 +582,7 @@ export default function AdminCategoriesPage() {
                                     Edit Subcategory
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
-                                    onClick={() => handleDelete(sub)}
+                                    onClick={() => setDeletingCategory(sub)}
                                     className="cursor-pointer text-destructive focus:text-destructive"
                                   >
                                     Delete
@@ -606,6 +609,47 @@ export default function AdminCategoriesPage() {
         lockedParent={lockedParent}
         rootCategories={rootCategories}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deletingCategory)}
+        onOpenChange={(open) => !open && setDeletingCategory(null)}
+      >
+        <DialogContent className="sm:max-w-md bg-card text-card-foreground border-border">
+          <DialogHeader>
+            <DialogTitle>
+              {deletingCategory?.parent_id ? 'Delete Subcategory' : 'Delete Category'}
+            </DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete{' '}
+              <span className="font-semibold text-foreground">{deletingCategory?.name}</span>?
+              This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeletingCategory(null)}
+              disabled={deleteMutation.isPending}
+              className="cursor-pointer"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              disabled={deleteMutation.isPending}
+              className="cursor-pointer gap-2"
+            >
+              {deleteMutation.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
