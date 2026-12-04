@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
@@ -217,15 +218,16 @@ function CategoryFormDialog({
             />
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
+          <div className="flex items-center gap-2.5">
+            <Switch
+              id="cat_active"
               checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="rounded border-input"
+              onCheckedChange={setIsActive}
             />
-            <span className="font-medium text-foreground">Active on storefront</span>
-          </label>
+            <Label htmlFor="cat_active" className="text-xs font-medium text-foreground cursor-pointer">
+              Active on storefront
+            </Label>
+          </div>
 
           <DialogFooter className="gap-2">
             <Button
