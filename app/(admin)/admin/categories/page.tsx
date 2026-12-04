@@ -537,31 +537,31 @@ export default function AdminCategoriesPage() {
                               </Badge>
                             </td>
 
-                            <td className="p-3.5 pr-6 text-right">
-                              <DropdownMenu>
-                                <DropdownMenuTrigger
-                                  render={
-                                    <Button variant="ghost" size="icon-sm" className="rounded-lg cursor-pointer">
-                                      <MoreVertical className="w-4 h-4" />
-                                    </Button>
-                                  }
-                                />
-                                <DropdownMenuContent align="end" className="text-xs">
-                                  <DropdownMenuItem
-                                    onClick={() => openEdit(sub)}
-                                    className="cursor-pointer"
-                                  >
-                                    Edit Subcategory
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() => setDeletingCategory(sub)}
-                                    className="cursor-pointer text-destructive focus:text-destructive"
-                                  >
-                                    Delete
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </td>
+                              <td className="p-3.5 pr-12 text-right">
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger
+                                    render={
+                                      <Button variant="ghost" size="icon-sm" className="rounded-lg cursor-pointer">
+                                        <MoreVertical className="w-4 h-4" />
+                                      </Button>
+                                    }
+                                  />
+                                  <DropdownMenuContent align="end" className="text-xs">
+                                    <DropdownMenuItem
+                                      onClick={() => openEdit(sub)}
+                                      className="cursor-pointer"
+                                    >
+                                      Edit Subcategory
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => setDeletingCategory(sub)}
+                                      className="cursor-pointer text-destructive focus:text-destructive"
+                                    >
+                                      Delete
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </td>
                           </tr>
                         ))}
                     </React.Fragment>
