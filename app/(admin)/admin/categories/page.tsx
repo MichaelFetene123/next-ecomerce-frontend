@@ -261,12 +261,14 @@ function CategoryFormDialog({
 
 export default function AdminCategoriesPage() {
   const { data: categories = [], isLoading, isError, refetch } = useAdminCategories();
+  const updateMutation = useUpdateAdminCategory();
   const deleteMutation = useDeleteAdminCategory();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<AdminCategory | null>(null);
   const [lockedParent, setLockedParent] = useState<AdminCategory | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<AdminCategory | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [collapsedParents, setCollapsedParents] = useState<Record<number, boolean>>({});
 
   const { rootCategories, childrenByParentId } = useMemo(() => {
@@ -309,6 +311,24 @@ export default function AdminCategoriesPage() {
     setEditingCategory(category);
     setLockedParent(null);
     setDialogOpen(true);
+  };
+
+  const handleToggleActive = async (category: AdminCategory, nextActive: boolean) => {
+    setTogglingId(category.id);
+    try {
+      await updateMutation.mutateAsync({
+        id: category.id,
+        payload: {
+          name: category.name,
+          is_active: nextActive,
+        },
+      });
+      toast.success(`"${category.name}" is now ${nextActive ? 'Active' : 'Hidden'}.`);
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, 'Failed to update category status.'));
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -442,12 +462,22 @@ export default function AdminCategoriesPage() {
                         </td>
 
                         <td className="p-4">
-                          <Badge
-                            variant={root.is_active ? 'secondary' : 'outline'}
-                            className="text-[10px] font-bold py-0 h-5"
+                          <button
+                            type="button"
+                            onClick={() => handleToggleActive(root, !root.is_active)}
+                            disabled={togglingId === root.id}
+                            className="cursor-pointer"
+                            title="Click to toggle status"
                           >
-                            {root.is_active ? 'Active' : 'Hidden'}
-                          </Badge>
+                            <Badge
+                              variant={root.is_active ? 'secondary' : 'outline'}
+                              className={`text-[10px] font-bold py-0 h-5 transition-opacity ${
+                                togglingId === root.id ? 'opacity-50' : 'hover:opacity-80'
+                              }`}
+                            >
+                              {root.is_active ? 'Active' : 'Hidden'}
+                            </Badge>
+                          </button>
                         </td>
 
                         <td className="p-4 pr-6 text-right">
@@ -529,12 +559,22 @@ export default function AdminCategoriesPage() {
                             <td className="p-3.5 text-muted-foreground">—</td>
 
                             <td className="p-3.5">
-                              <Badge
-                                variant={sub.is_active ? 'secondary' : 'outline'}
-                                className="text-[10px] font-bold py-0 h-5"
+                              <button
+                                type="button"
+                                onClick={() => handleToggleActive(sub, !sub.is_active)}
+                                disabled={togglingId === sub.id}
+                                className="cursor-pointer"
+                                title="Click to toggle status"
                               >
-                                {sub.is_active ? 'Active' : 'Hidden'}
-                              </Badge>
+                                <Badge
+                                  variant={sub.is_active ? 'secondary' : 'outline'}
+                                  className={`text-[10px] font-bold py-0 h-5 transition-opacity ${
+                                    togglingId === sub.id ? 'opacity-50' : 'hover:opacity-80'
+                                  }`}
+                                >
+                                  {sub.is_active ? 'Active' : 'Hidden'}
+                                </Badge>
+                              </button>
                             </td>
 
                               <td className="p-3.5 pr-12 text-right">
