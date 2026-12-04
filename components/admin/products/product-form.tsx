@@ -93,10 +93,10 @@ export function ProductForm({ initialProduct, mode = 'create' }: ProductFormProp
     false
   );
 
-  // Auto-generate slug from title if empty
+  // Keep auto-generated slug synced with title unless customized
   const handleTitleChange = (val: string) => {
     setTitle(val);
-    if (mode === 'create') {
+    if (mode === 'create' || slug === slugify(title)) {
       setSlug(slugify(val));
     }
   };

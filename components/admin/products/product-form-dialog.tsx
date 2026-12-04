@@ -119,10 +119,10 @@ function ProductFormDialogContent({
     false
   );
 
-  // Title auto-slug in create mode
+  // Keep auto-generated slug synced with title unless user customized it
   const handleTitleChange = (val: string) => {
     setTitle(val);
-    if (mode === 'create') {
+    if (mode === 'create' || slug === slugify(title)) {
       setSlug(slugify(val));
     }
   };
