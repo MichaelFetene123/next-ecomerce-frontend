@@ -113,8 +113,8 @@ export function ImageManager({
         }}
         onClick={() => fileInputRef.current?.click()}
         className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${isDragging
-            ? 'border-primary bg-primary/5'
-            : 'border-border hover:border-primary/50 bg-muted/20 hover:bg-muted/40'
+          ? 'border-primary bg-primary/5'
+          : 'border-border hover:border-primary/50 bg-muted/20 hover:bg-muted/40'
           }`}
       >
         <input
@@ -127,127 +127,127 @@ export function ImageManager({
         />
 
         <div className="flex flex-col items-center justify-center gap-2">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-            {isUploading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <UploadCloud className="w-5 h-5" />
-            )}
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold text-foreground">
-              {isUploading ? 'Uploading images to server...' : 'Click or drag & drop product images'}
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              Supports PNG, JPG, WEBP, SVG (large images upload in chunks &amp; auto-optimize).
-            </p>
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary dark:bg-secondary/15 dark:text-secondary flex items-center justify-center">
+              {isUploading ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <UploadCloud className="w-5 h-5" />
+              )}
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-foreground">
+                {isUploading ? 'Uploading images to server...' : 'Click or drag & drop product images'}
+              </p>
+              <p className="text-[11px] text-muted-foreground">
+                Supports PNG, JPG, WEBP, SVG (large images upload in chunks &amp; auto-optimize).
+              </p>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Existing Images Gallery */}
-      {existingImages.length > 0 && (
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-            Product Gallery ({existingImages.length})
-          </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-            {existingImages.map((img, idx) => (
-              <div
-                key={img.id}
-                className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-card shadow-2xs"
-              >
-                <img
-                  src={getImageUrl(img.path)}
-                  alt={`Product view ${idx + 1}`}
-                  className="w-full h-full object-cover"
-                />
+        {/* Existing Images Gallery */}
+        {existingImages.length > 0 && (
+          <div className="space-y-2">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+              Product Gallery ({existingImages.length})
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+              {existingImages.map((img, idx) => (
+                <div
+                  key={img.id}
+                  className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-card shadow-2xs"
+                >
+                  <img
+                    src={getImageUrl(img.path)}
+                    alt={`Product view ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
 
-                {/* Primary Tag on First Image */}
-                {idx === 0 && (
-                  <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-primary text-primary-foreground text-[10px] font-bold shadow-xs">
-                    Cover
-                  </span>
-                )}
-
-                {/* Hover overlay with actions */}
-                <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 p-2">
-                  {idx > 0 && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon"
-                      className="h-7 w-7 rounded-md"
-                      onClick={() => handleMoveExisting(idx, 'left')}
-                      disabled={reorderMutation.isPending}
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </Button>
+                  {/* Primary Tag on First Image */}
+                  {idx === 0 && (
+                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-primary text-primary-foreground text-[10px] font-bold shadow-xs">
+                      Cover
+                    </span>
                   )}
 
-                  <Button
+                  {/* Hover overlay with actions */}
+                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1 p-2">
+                    {idx > 0 && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon"
+                        className="h-7 w-7 rounded-md"
+                        onClick={() => handleMoveExisting(idx, 'left')}
+                        disabled={reorderMutation.isPending}
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </Button>
+                    )}
+
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="icon"
+                      className="h-7 w-7 rounded-md"
+                      onClick={() => handleDeleteExisting(img.id)}
+                      disabled={deleteMutation.isPending}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+
+                    {idx < existingImages.length - 1 && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="icon"
+                        className="h-7 w-7 rounded-md"
+                        onClick={() => handleMoveExisting(idx, 'right')}
+                        disabled={reorderMutation.isPending}
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Staged New Images for Creation Flow */}
+        {stagedFiles.length > 0 && (
+          <div className="space-y-2">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
+              Staged Uploads ({stagedFiles.length})
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+              {stagedFiles.map((file, idx) => (
+                <div
+                  key={`${file.name}-${idx}`}
+                  className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-card shadow-2xs"
+                >
+                  <img
+                    src={stagedPreviewUrls[idx]}
+                    alt={file.name}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-muted/80 backdrop-blur-xs text-foreground text-[10px] font-mono truncate max-w-28">
+                    {file.name}
+                  </div>
+                  <button
                     type="button"
-                    variant="destructive"
-                    size="icon"
-                    className="h-7 w-7 rounded-md"
-                    onClick={() => handleDeleteExisting(img.id)}
-                    disabled={deleteMutation.isPending}
+                    onClick={() => handleRemoveStaged(idx)}
+                    className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-destructive text-destructive-foreground flex items-center justify-center opacity-90 hover:opacity-100 shadow-xs"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-
-                  {idx < existingImages.length - 1 && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="icon"
-                      className="h-7 w-7 rounded-md"
-                      onClick={() => handleMoveExisting(idx, 'right')}
-                      disabled={reorderMutation.isPending}
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Button>
-                  )}
+                  </button>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-
-      {/* Staged New Images for Creation Flow */}
-      {stagedFiles.length > 0 && (
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block">
-            Staged Uploads ({stagedFiles.length})
-          </span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-            {stagedFiles.map((file, idx) => (
-              <div
-                key={`${file.name}-${idx}`}
-                className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-card shadow-2xs"
-              >
-                <img
-                  src={stagedPreviewUrls[idx]}
-                  alt={file.name}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-muted/80 backdrop-blur-xs text-foreground text-[10px] font-mono truncate max-w-28">
-                  {file.name}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleRemoveStaged(idx)}
-                  className="absolute top-1.5 right-1.5 w-6 h-6 rounded-md bg-destructive text-destructive-foreground flex items-center justify-center opacity-90 hover:opacity-100 shadow-xs"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+        )}
+      </div>
+      );
 }
 
