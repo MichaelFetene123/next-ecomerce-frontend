@@ -20,7 +20,9 @@ import {
   useAdminAttributes,
 } from '@/hooks/admin/products';
 import { ImageManager } from './image-manager';
+import { CategorySelector } from './category-selector';
 import { filterAttributesForCategory } from '@/lib/category-attributes';
+import { flattenCategoryTree } from '@/lib/categories';
 import { slugify } from '@/lib/utils';
 import {
   Package,
@@ -106,12 +108,13 @@ function ProductFormDialogContent({
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const effectiveCategoryId = categoryId || (categories[0]?.id ?? '');
-  const selectedCategory = categories.find((c) => Number(c.id) === Number(effectiveCategoryId));
+  const { flatCategories } = flattenCategoryTree(categories);
+  const effectiveCategoryId = categoryId || (flatCategories[0]?.id ?? '');
+  const selectedCategory = flatCategories.find((c) => Number(c.id) === Number(effectiveCategoryId));
   const { visibleAttributes, isFiltered: isAttributesFiltered } = filterAttributesForCategory(
     attributes,
     selectedCategory,
-    categories,
+    flatCategories,
     selectedAttributeValueIds,
     false
   );
@@ -322,19 +325,14 @@ function ProductFormDialogContent({
                 <Label htmlFor="dialog_category" className="text-xs font-semibold">
                   Primary Category <span className="text-destructive">*</span>
                 </Label>
-                <select
+                <CategorySelector
                   id="dialog_category"
+                  categories={categories}
                   value={String(effectiveCategoryId)}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full h-9 px-3 py-1 text-xs rounded-lg border border-input bg-background text-foreground shadow-xs focus:outline-hidden focus:ring-1 focus:ring-ring"
-                >
-                  <option value="">Select Category...</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setCategoryId}
+                  placeholder="Select Category..."
+                  hasError={Boolean(errors.category_id)}
+                />
                 {errors.category_id && (
                   <p className="text-[11px] text-destructive flex items-center gap-1">
                     <AlertCircle className="w-3 h-3" /> {errors.category_id}
