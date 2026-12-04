@@ -77,14 +77,8 @@ function CategoryFormDialog({
 
   const isPending = createMutation.isPending || updateMutation.isPending;
 
-  const resetForNextSubcategory = () => {
-    setName('');
-    setDescription('');
-    setSortOrder((prev) => String((Number(prev) || 0) + 1));
-    setIsActive(true);
-  };
-
-  const submitCategory = async (keepOpenForAnother: boolean) => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
     if (!name.trim()) {
       toast.error('Category name is required.');
       return;
@@ -114,29 +108,18 @@ function CategoryFormDialog({
             ? 'Subcategory updated successfully.'
             : 'Category updated successfully.'
         );
-        onOpenChange(false);
       } else {
         await createMutation.mutateAsync(payload);
-        if (isAddingSubcategory && keepOpenForAnother) {
-          toast.success(`Subcategory "${name.trim()}" added under ${lockedParent?.name}.`);
-          resetForNextSubcategory();
-        } else {
-          toast.success(
-            isAddingSubcategory
-              ? `Subcategory "${name.trim()}" added under ${lockedParent?.name}.`
-              : 'Root category created successfully.'
-          );
-          onOpenChange(false);
-        }
+        toast.success(
+          isAddingSubcategory
+            ? `Subcategory "${name.trim()}" added under ${lockedParent?.name}.`
+            : 'Root category created successfully.'
+        );
       }
+      onOpenChange(false);
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, 'Failed to save category.'));
     }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await submitCategory(false);
   };
 
   const dialogTitle = editingCategory
@@ -254,19 +237,6 @@ function CategoryFormDialog({
             >
               Cancel
             </Button>
-            {isAddingSubcategory && (
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                disabled={isPending}
-                onClick={() => submitCategory(true)}
-                className="text-xs font-semibold rounded-xl cursor-pointer"
-              >
-                {isPending && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}
-                Save &amp; Add Another
-              </Button>
-            )}
             <Button
               type="submit"
               size="sm"
