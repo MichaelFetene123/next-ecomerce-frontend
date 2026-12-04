@@ -12,7 +12,7 @@ import { ImageGallery } from '@/components/catalog/image-gallery';
 import { VariantMatrix } from '@/components/catalog/variant-matrix';
 import { BackButton } from '@/components/ui/back-button';
 import { formatCurrency } from '@/lib/utils';
-import { ChevronRight, Star, Minus, Plus, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronRight, Minus, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { ProductVariant } from '@/types/catalog';
 import { toast } from 'sonner';
 
@@ -175,16 +175,6 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
             <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-tight leading-tight">
               {product.title}
             </h1>
-            
-            {/* Rating */}
-            <div className="flex items-center gap-2 mb-6">
-              <div className="flex">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className={`w-4 h-4 ${i < 4 ? 'text-amber-500 fill-amber-500' : 'text-muted fill-muted'}`} />
-                ))}
-              </div>
-              <span className="text-sm text-muted-foreground font-medium underline cursor-pointer hover:text-foreground">(24 Reviews)</span>
-            </div>
 
             <div className="text-3xl font-bold text-foreground mb-8">
               {formatCurrency(currentPrice)}
