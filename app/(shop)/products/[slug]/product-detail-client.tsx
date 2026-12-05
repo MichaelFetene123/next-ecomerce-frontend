@@ -26,6 +26,7 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
   const requireAuth = useRequireAuth();
   
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [selectedOptionsOverride, setSelectedOptionsOverride] = useState<Record<string, string> | null>(null);
   const [quantityOverride, setQuantityOverride] = useState<{ key: string; value: number } | null>(null);
   const [openAccordion, setOpenAccordion] = useState<string | null>('specifications');
 
@@ -35,15 +36,32 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
   const currentStock = activeVariant ? Number(activeVariant.stock_quantity) : Number(product?.variants?.[0]?.stock_quantity || 0);
   const isOutOfStock = currentStock <= 0;
 
-  const selectedColor = activeVariant?.attribute_values?.find(
-    (o) => o.attribute?.name?.toLowerCase() === 'color' || o.attribute?.slug?.toLowerCase() === 'color'
-  )?.value;
-  const selectedSize = activeVariant?.attribute_values?.find(
-    (o) => o.attribute?.name?.toLowerCase() === 'size' || o.attribute?.slug?.toLowerCase() === 'size'
-  )?.value;
+  const defaultSelectedOptions = React.useMemo(() => {
+    const opts: Record<string, string> = {};
+    activeVariant?.attribute_values?.forEach((o) => {
+      if (o.attribute?.name) {
+        opts[o.attribute.name] = o.value;
+      }
+    });
+    return opts;
+  }, [activeVariant]);
+
+  const resolvedSelectedOptions = selectedOptionsOverride ?? defaultSelectedOptions;
+
+  const selectedColor = Object.entries(resolvedSelectedOptions).find(
+    ([name]) => name.toLowerCase() === 'color' || name.toLowerCase() === 'shade/color'
+  )?.[1];
+  const selectedSize = Object.entries(resolvedSelectedOptions).find(
+    ([name]) => name.toLowerCase() === 'size'
+  )?.[1];
 
   const existingCartItem = items.find((item) => {
     if (!product || item.product.id !== product.id) return false;
+    if (item.selectedAttributes && Object.keys(resolvedSelectedOptions).length > 0) {
+      const a = Object.entries(item.selectedAttributes).sort(([k1], [k2]) => k1.localeCompare(k2));
+      const b = Object.entries(resolvedSelectedOptions).sort(([k1], [k2]) => k1.localeCompare(k2));
+      return JSON.stringify(a) === JSON.stringify(b);
+    }
     const itemColor = item.selectedColor || undefined;
     const itemSize = item.selectedSize || undefined;
     return itemColor === (selectedColor || undefined) && itemSize === (selectedSize || undefined);
@@ -76,6 +94,8 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
           quantity,
           color: selectedColor,
           size: selectedSize,
+          selectedAttributes:
+            Object.keys(resolvedSelectedOptions).length > 0 ? resolvedSelectedOptions : undefined,
           variantId: activeVariant?.id,
           variant: activeVariant || undefined,
         });
@@ -96,6 +116,8 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
           quantity,
           color: selectedColor,
           size: selectedSize,
+          selectedAttributes:
+            Object.keys(resolvedSelectedOptions).length > 0 ? resolvedSelectedOptions : undefined,
           variantId: activeVariant?.id,
           variant: activeVariant || undefined,
         });
@@ -188,7 +210,12 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
             <div className="mb-8">
               <VariantMatrix
                 product={product}
-                onVariantSelect={setSelectedVariant}
+                onVariantSelect={(variant, options) => {
+                  setSelectedVariant(variant);
+                  if (options) {
+                    setSelectedOptionsOverride(options);
+                  }
+                }}
               />
             </div>
           )}

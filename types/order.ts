@@ -72,6 +72,7 @@ export interface CheckoutPayload {
   items: Array<{
     product_variant_id: number;
     quantity: number;
+    selected_attributes?: OrderItemAttributeSnapshot[];
   }>;
   first_name?: string;
   last_name?: string;

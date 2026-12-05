@@ -9,6 +9,7 @@ export interface CartItem {
   quantity: number;
   selectedColor?: string;
   selectedSize?: string;
+  selectedAttributes?: Record<string, string>;
   selectedVariantId?: number;
   selectedVariant?: ProductVariant;
 }
@@ -72,6 +73,7 @@ export const cartStore = {
       quantity?: number;
       color?: string;
       size?: string;
+      selectedAttributes?: Record<string, string>;
       variantId?: number;
       variant?: ProductVariant;
       openCart?: boolean;
@@ -80,6 +82,7 @@ export const cartStore = {
     initFromStorage();
     const color = options?.color;
     const size = options?.size;
+    const selectedAttributes = options?.selectedAttributes;
     const qty = options?.quantity || 1;
     const openCart = options?.openCart ?? false;
 
@@ -95,8 +98,24 @@ export const cartStore = {
       variantId = defaultVariant.id;
     }
 
+    const attrsKey = (attrs?: Record<string, string>) =>
+      attrs
+        ? JSON.stringify(
+            Object.entries(attrs)
+              .sort(([a], [b]) => a.localeCompare(b))
+          )
+        : '';
+
+    const incomingAttrsKey = attrsKey(selectedAttributes);
+
     const existingIndex = state.items.findIndex((i) => {
       if (i.product.id !== product.id) return false;
+      if (incomingAttrsKey || i.selectedAttributes) {
+        return (
+          (i.selectedVariantId ?? null) === (variantId ?? null) &&
+          attrsKey(i.selectedAttributes) === incomingAttrsKey
+        );
+      }
       if (variantId && i.selectedVariantId) {
         return i.selectedVariantId === variantId;
       }

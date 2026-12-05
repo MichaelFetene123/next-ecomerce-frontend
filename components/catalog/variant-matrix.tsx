@@ -49,7 +49,7 @@ function resolveColor(value: string): { bg: string; isLight: boolean } {
 
 interface VariantMatrixProps {
   product: Product;
-  onVariantSelect: (variant: ProductVariant | null) => void;
+  onVariantSelect: (variant: ProductVariant | null, selectedOptions?: Record<string, string>) => void;
 }
 
 export const VariantMatrix: React.FC<VariantMatrixProps> = ({
@@ -123,7 +123,7 @@ export const VariantMatrix: React.FC<VariantMatrixProps> = ({
       );
     });
 
-    onVariantSelect(matchedVariant || null);
+    onVariantSelect(matchedVariant || null, newOptions);
   };
 
   if (!attributes.length) {

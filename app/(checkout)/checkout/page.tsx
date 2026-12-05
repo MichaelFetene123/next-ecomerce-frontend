@@ -61,9 +61,26 @@ function CheckoutContent() {
         item.product.variants?.find((v) => v.is_default)?.id ||
         item.product.variants?.[0]?.id;
 
+      const selectedAttributes: Array<{ attribute: string; value: string }> = [];
+      if (item.selectedAttributes && Object.keys(item.selectedAttributes).length > 0) {
+        Object.entries(item.selectedAttributes).forEach(([attribute, value]) => {
+          if (value) {
+            selectedAttributes.push({ attribute, value });
+          }
+        });
+      } else {
+        if (item.selectedColor) {
+          selectedAttributes.push({ attribute: 'Color', value: item.selectedColor });
+        }
+        if (item.selectedSize) {
+          selectedAttributes.push({ attribute: 'Size', value: item.selectedSize });
+        }
+      }
+
       return {
         product_variant_id: Number(variantId),
         quantity: item.quantity,
+        ...(selectedAttributes.length > 0 ? { selected_attributes: selectedAttributes } : {}),
       };
     });
 
