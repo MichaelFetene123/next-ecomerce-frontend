@@ -1,12 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { useAdminCustomers } from '@/hooks/admin/use-admin-management';
+import { AdminCustomer, useAdminCustomers } from '@/hooks/admin/use-admin-management';
 import { AdminTableSkeleton } from '@/components/skeletons/admin/admin-table-skeleton';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import {
   Users,
@@ -16,6 +23,9 @@ import {
   Calendar,
   ChevronLeft,
   ChevronRight,
+  MapPin,
+  ShoppingBag,
+  ShieldCheck,
 } from 'lucide-react';
 
 export default function AdminCustomersPage() {
@@ -23,6 +33,7 @@ export default function AdminCustomersPage() {
   const [roleFilter, setRoleFilter] = useState<'all' | 'customer' | 'admin'>('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [selectedCustomer, setSelectedCustomer] = useState<AdminCustomer | null>(null);
 
   useEffect(() => {
     if (search === debouncedSearch) return;
@@ -136,7 +147,18 @@ export default function AdminCustomersPage() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {customers.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-muted/30 transition-colors">
+                  <tr
+                    key={customer.id}
+                    onClick={() => setSelectedCustomer(customer)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedCustomer(customer);
+                      }
+                    }}
+                    tabIndex={0}
+                    className="hover:bg-muted/30 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:bg-muted/40"
+                  >
                     <td className="p-4 pl-6">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 text-primary dark:bg-blue-500/15 dark:text-blue-400 flex items-center justify-center font-bold text-xs uppercase shrink-0">
@@ -217,6 +239,173 @@ export default function AdminCustomersPage() {
           )}
         </Card>
       )}
+
+      {/* Customer Detail Dialog */}
+      <Dialog
+        open={Boolean(selectedCustomer)}
+        onOpenChange={(open) => !open && setSelectedCustomer(null)}
+      >
+        <DialogContent className="max-w-2xl bg-card text-card-foreground border-border">
+          {selectedCustomer && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary dark:bg-blue-500/15 dark:text-blue-400 flex items-center justify-center font-bold text-sm uppercase shrink-0">
+                    {selectedCustomer.name.slice(0, 2)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="truncate">{selectedCustomer.name}</span>
+                      <Badge
+                        variant={selectedCustomer.role === 'admin' ? 'default' : 'secondary'}
+                        className="text-[10px] uppercase font-bold py-0 h-5"
+                      >
+                        {selectedCustomer.role}
+                      </Badge>
+                    </div>
+                  </div>
+                </DialogTitle>
+                <DialogDescription className="text-xs">
+                  Account #{selectedCustomer.id} · Member since{' '}
+                  {formatDate(selectedCustomer.created_at)}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 text-xs max-h-[70vh] overflow-y-auto pr-1">
+                {/* Contact & Purchase Summary */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1.5">
+                    <p className="font-semibold text-foreground">Contact &amp; Account</p>
+                    <p className="text-muted-foreground flex items-center gap-1.5 break-all">
+                      <Mail className="w-3.5 h-3.5 shrink-0" />
+                      <span>{selectedCustomer.email}</span>
+                    </p>
+                    <p className="text-muted-foreground flex items-center gap-1.5 font-mono">
+                      <Phone className="w-3.5 h-3.5 shrink-0" />
+                      <span>{selectedCustomer.phone || 'Not provided'}</span>
+                    </p>
+                    <p className="text-muted-foreground flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {selectedCustomer.email_verified_at
+                          ? `Verified (${formatDate(selectedCustomer.email_verified_at)})`
+                          : 'Email not verified'}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1.5">
+                    <p className="font-semibold text-foreground flex items-center gap-1.5">
+                      <ShoppingBag className="w-3.5 h-3.5" /> Purchase Summary
+                    </p>
+                    <div className="flex items-center justify-between pt-0.5">
+                      <span className="text-muted-foreground">Total Orders</span>
+                      <span className="font-semibold text-foreground">
+                        {selectedCustomer.orders_count}{' '}
+                        {selectedCustomer.orders_count === 1 ? 'order' : 'orders'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Paid Spend</span>
+                      <span className="font-bold text-foreground">
+                        {formatCurrency(selectedCustomer.total_spent ?? 0, 'ETB')}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Joined</span>
+                      <span className="text-foreground">
+                        {formatDate(selectedCustomer.created_at)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Saved Addresses */}
+                <div className="space-y-2">
+                  <p className="font-semibold text-foreground flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-primary dark:text-secondary" />
+                    Saved Addresses ({selectedCustomer.addresses?.length ?? 0})
+                  </p>
+                  {!selectedCustomer.addresses || selectedCustomer.addresses.length === 0 ? (
+                    <div className="p-3 rounded-lg border border-dashed border-border text-muted-foreground">
+                      No saved delivery addresses.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {selectedCustomer.addresses.map((addr) => (
+                        <div
+                          key={addr.id}
+                          className="p-3 rounded-lg border border-border bg-muted/10 space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-foreground truncate">
+                              {addr.full_name}
+                            </span>
+                            {addr.is_default && (
+                              <Badge variant="secondary" className="text-[10px] py-0 h-4 shrink-0">
+                                Default
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-muted-foreground">
+                            {addr.line1}
+                            {addr.line2 ? `, ${addr.line2}` : ''}
+                          </p>
+                          <p className="text-muted-foreground">{addr.city}</p>
+                          {(addr.phone || addr.phone2) && (
+                            <p className="text-muted-foreground font-mono text-[11px]">
+                              {[addr.phone, addr.phone2].filter(Boolean).join(' · ')}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Recent Orders */}
+                <div className="space-y-2">
+                  <p className="font-semibold text-foreground flex items-center gap-1.5">
+                    <ShoppingBag className="w-3.5 h-3.5 text-primary dark:text-secondary" />
+                    Recent Orders
+                  </p>
+                  {!selectedCustomer.orders || selectedCustomer.orders.length === 0 ? (
+                    <div className="p-3 rounded-lg border border-dashed border-border text-muted-foreground">
+                      No orders placed yet.
+                    </div>
+                  ) : (
+                    <div className="border border-border rounded-lg divide-y divide-border">
+                      {selectedCustomer.orders.map((order) => (
+                        <div
+                          key={order.id}
+                          className="p-3 flex items-center justify-between gap-2"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span className="font-semibold text-foreground font-mono">
+                                #{order.order_number}
+                              </span>
+                              <Badge variant="outline" className="text-[10px] capitalize py-0 h-4">
+                                {order.status}
+                              </Badge>
+                            </div>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                              {formatDate(order.created_at)}
+                            </p>
+                          </div>
+                          <span className="font-bold text-foreground shrink-0">
+                            {formatCurrency(order.total, order.currency || 'ETB')}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   adminStatsQueryKey,
 } from '@/components/querykeys';
 import { apiClient } from '@/lib/api-client';
+import { Address } from '@/types/address';
 import { Order, OrderStatus } from '@/types/order';
 
 export interface AdminPaginatedMeta<T> {
@@ -43,15 +44,30 @@ export interface AdminOrdersResponse extends AdminPaginatedMeta<AdminOrder> {
   };
 }
 
+export interface AdminCustomerOrderSummary {
+  id: number;
+  user_id: number;
+  order_number: string;
+  status: OrderStatus;
+  total: number | string;
+  currency: string;
+  paid_at: string | null;
+  created_at: string;
+}
+
 export interface AdminCustomer {
   id: number;
   name: string;
   email: string;
   phone: string | null;
   role: 'customer' | 'admin' | string;
+  email_verified_at?: string | null;
   created_at: string;
+  updated_at?: string;
   orders_count: number;
   total_spent: number | string | null;
+  addresses?: Address[];
+  orders?: AdminCustomerOrderSummary[];
 }
 
 export interface AdminCustomersResponse extends AdminPaginatedMeta<AdminCustomer> {
