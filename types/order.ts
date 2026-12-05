@@ -1,4 +1,5 @@
 import { Address } from '@/types/address';
+import { AttributeValue } from '@/types/catalog';
 export type { Address };
 
 export type PaymentGateway = 'chapa' | 'cbebirr' | 'telebirr';
@@ -19,17 +20,28 @@ export interface Payment {
   updated_at: string;
 }
 
+export interface OrderItemAttributeSnapshot {
+  attribute?: string | null;
+  value: string;
+}
+
 export interface OrderItem {
   id: number;
   order_id: number;
   product_variant_id: number | null;
   product_title_snapshot: string;
   variant_sku_snapshot: string;
+  variant_attributes_snapshot?: OrderItemAttributeSnapshot[] | null;
   unit_price_snapshot: number;
   quantity: number;
   line_total: number;
   created_at: string;
   updated_at: string;
+  variant?: {
+    id: number;
+    sku: string;
+    attribute_values?: AttributeValue[];
+  } | null;
 }
 
 export interface Order {

@@ -383,19 +383,42 @@ export default function AdminOrdersPage() {
                 </div>
 
                 <div className="border border-border rounded-lg divide-y divide-border">
-                  {(selectedOrder.items || []).map((item) => (
-                    <div key={item.id} className="p-3 flex items-center justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-foreground">{item.product_title_snapshot}</p>
-                        <p className="text-[11px] text-muted-foreground font-mono">
-                          {item.variant_sku_snapshot} · Qty: {item.quantity}
-                        </p>
+                  {(selectedOrder.items || []).map((item) => {
+                    const attributes =
+                      item.variant_attributes_snapshot && item.variant_attributes_snapshot.length > 0
+                        ? item.variant_attributes_snapshot
+                        : (item.variant?.attribute_values ?? []).map((av) => ({
+                            attribute: av.attribute?.name,
+                            value: av.value,
+                          }));
+
+                    return (
+                      <div key={item.id} className="p-3 flex items-start justify-between gap-2">
+                        <div className="space-y-1.5 min-w-0">
+                          <p className="font-semibold text-foreground">{item.product_title_snapshot}</p>
+                          <p className="text-[11px] text-muted-foreground font-mono">
+                            {item.variant_sku_snapshot} · Qty: {item.quantity}
+                          </p>
+                          {attributes.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                              {attributes.map((attr, idx) => (
+                                <Badge
+                                  key={`${item.id}-attr-${idx}`}
+                                  variant="outline"
+                                  className="text-[10px] font-medium py-0 h-5"
+                                >
+                                  {attr.attribute ? `${attr.attribute}: ${attr.value}` : attr.value}
+                                </Badge>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <span className="font-bold text-foreground shrink-0">
+                          {formatCurrency(item.line_total, selectedOrder.currency || 'ETB')}
+                        </span>
                       </div>
-                      <span className="font-bold text-foreground">
-                        {formatCurrency(item.line_total, selectedOrder.currency || 'ETB')}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 <div className="flex items-center justify-between pt-2 border-t border-border font-bold text-sm">
