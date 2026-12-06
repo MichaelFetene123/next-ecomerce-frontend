@@ -15,6 +15,7 @@ export function AccountCenterSkeleton() {
         <div className="h-px bg-border/60" />
         <AddressListSkeleton count={2} />
       </div>
+      <ProfileCardSkeleton />
     </div>
   );
 }

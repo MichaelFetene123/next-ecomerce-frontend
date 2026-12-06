@@ -12,7 +12,10 @@ export interface ProductFilters {
 
 import { productsListQueryKey } from '@/components/querykeys';
 
-export function useProducts(filters: ProductFilters = {}) {
+export function useProducts(
+  filters: ProductFilters = {},
+  options?: { enabled?: boolean }
+) {
   return useQuery({
     queryKey: productsListQueryKey(filters),
     queryFn: async (): Promise<PaginatedResponse<Product>> => {
@@ -22,5 +25,6 @@ export function useProducts(filters: ProductFilters = {}) {
       return response.data;
     },
     staleTime: 0,
+    enabled: options?.enabled ?? true,
   });
 }

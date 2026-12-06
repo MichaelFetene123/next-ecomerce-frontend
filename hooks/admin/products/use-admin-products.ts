@@ -11,7 +11,6 @@ import {
 import {
   Product,
   ProductImage,
-  Attribute,
   AdminProductsResponse,
   AdminProductFilterParams,
   CreateProductInput,
@@ -56,23 +55,6 @@ export function useAdminProducts(params: AdminProductFilterParams = {}) {
     staleTime: 0,
     refetchOnWindowFocus: true,
     refetchInterval: 10_000,
-  });
-}
-
-/**
- * Fetch a single product by ID for administrative editing/inspection.
- */
-export function useAdminProduct(id: number | string | undefined) {
-  return useQuery({
-    queryKey: adminProductDetailQueryKey(id ?? 0),
-    queryFn: async (): Promise<Product> => {
-      if (!id) throw new Error('Product ID is required.');
-      const response = await apiClient.get<{ data: Product }>(`/api/admin/products/${id}`);
-      return response.data.data;
-    },
-    enabled: Boolean(id),
-    staleTime: 0,
-    refetchOnWindowFocus: true,
   });
 }
 
@@ -377,18 +359,5 @@ export function useReorderProductImages(productId: number | string) {
   });
 }
 
-/**
- * Fetch catalog attributes (Color, Storage, Size, RAM) with nested values for product configuration.
- */
-export function useAdminAttributes() {
-  return useQuery({
-    queryKey: ['admin', 'attributes'],
-    queryFn: async (): Promise<Attribute[]> => {
-      const response = await apiClient.get<{ data: Attribute[] }>('/api/admin/attributes');
-      return response.data.data;
-    },
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-  });
-}
+export { useAdminAttributesList as useAdminAttributes } from '@/hooks/admin/use-admin-attributes';
 

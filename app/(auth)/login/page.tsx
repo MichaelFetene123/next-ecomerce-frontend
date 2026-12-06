@@ -64,12 +64,7 @@ function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="font-semibold">Password</Label>
-              <Link href="#" className="text-sm font-medium text-primary dark:text-secondary hover:underline">
-                Forgot password?
-              </Link>
-            </div>
+            <Label htmlFor="password" className="font-semibold">Password</Label>
             <PasswordInput
               id="password"
               required

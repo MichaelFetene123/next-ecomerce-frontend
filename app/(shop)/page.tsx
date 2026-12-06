@@ -24,10 +24,13 @@ function WendeLandingContent() {
   const { addItem } = useCartStore();
 
   // Search results query when search param is active
-  const { data: searchResponse, isLoading: isSearchLoading } = useProducts({
-    search: searchQuery || undefined,
-    per_page: 24,
-  });
+  const { data: searchResponse, isLoading: isSearchLoading } = useProducts(
+    {
+      search: searchQuery || undefined,
+      per_page: 24,
+    },
+    { enabled: Boolean(searchQuery) }
+  );
   const searchResults = searchResponse?.data || [];
 
   const handleSelectProduct = (product: Product) => {

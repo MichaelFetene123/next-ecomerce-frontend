@@ -2,7 +2,7 @@ import { Address } from '@/types/address';
 import { AttributeValue } from '@/types/catalog';
 export type { Address };
 
-export type PaymentGateway = 'chapa' | 'cbebirr' | 'telebirr';
+export type PaymentGateway = 'chapa';
 export type OrderStatus = 'pending' | 'paid' | 'failed' | 'completed' | 'cancelled';
 
 export interface Payment {

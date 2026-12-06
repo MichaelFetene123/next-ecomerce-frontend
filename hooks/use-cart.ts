@@ -148,6 +148,7 @@ export const cartStore = {
             quantity: clampQuantity(qty),
             selectedColor: color,
             selectedSize: size,
+            ...(selectedAttributes ? { selectedAttributes } : {}),
             selectedVariantId: variantId,
             selectedVariant: variant,
           },

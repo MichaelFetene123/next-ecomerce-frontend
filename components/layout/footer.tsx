@@ -142,8 +142,13 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/account/settings" className="hover:text-white hover:underline transition-colors">
-                  Account Settings
+                <Link href="/account/addresses" className="hover:text-white hover:underline transition-colors">
+                  Delivery Addresses
+                </Link>
+              </li>
+              <li>
+                <Link href="/account/password" className="hover:text-white hover:underline transition-colors">
+                  Change Password
                 </Link>
               </li>
               <li>

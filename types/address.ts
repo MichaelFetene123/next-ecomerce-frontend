@@ -10,11 +10,4 @@ export interface Address {
   is_default?: boolean;
   created_at?: string;
   updated_at?: string;
-
-  // Legacy aliases for backward compatibility
-  first_name?: string;
-  last_name?: string;
-  address_line_1?: string;
-  address_line_2?: string | null;
-  state?: string;
 }

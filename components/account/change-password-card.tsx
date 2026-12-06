@@ -5,60 +5,10 @@ import { useUpdatePassword } from '@/hooks/use-auth';
 import { getApiErrorMessage } from '@/lib/utils';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ShieldCheck, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { PasswordInput } from '@/components/ui/password-input';
+import { ShieldCheck, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-
-interface PasswordFieldProps {
-  id: string;
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  autoComplete: string;
-  show: boolean;
-  onToggleShow: () => void;
-}
-
-function PasswordField({
-  id,
-  label,
-  value,
-  onChange,
-  placeholder,
-  autoComplete,
-  show,
-  onToggleShow,
-}: PasswordFieldProps) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-xs font-semibold">
-        {label}
-      </Label>
-      <div className="relative">
-        <Input
-          id={id}
-          type={show ? 'text' : 'password'}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          required
-          className="h-10 pr-10 text-xs rounded-xl"
-        />
-        <button
-          type="button"
-          onClick={onToggleShow}
-          aria-label={show ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-        >
-          {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 interface ChangePasswordCardProps {
   endpoint?: string;
@@ -79,10 +29,6 @@ export function ChangePasswordCard({
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showNew, setShowNew] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -145,38 +91,47 @@ export function ChangePasswordCard({
             </div>
           )}
 
-          <PasswordField
-            id={`${baseId}_current`}
-            label="Current Password"
-            value={currentPassword}
-            onChange={setCurrentPassword}
-            placeholder="Enter your current password"
-            autoComplete="current-password"
-            show={showCurrent}
-            onToggleShow={() => setShowCurrent((prev) => !prev)}
-          />
-
-          <PasswordField
-            id={`${baseId}_new`}
-            label="New Password"
-            value={newPassword}
-            onChange={setNewPassword}
-            placeholder="At least 8 characters"
-            autoComplete="new-password"
-            show={showNew}
-            onToggleShow={() => setShowNew((prev) => !prev)}
-          />
-
-          <PasswordField
-            id={`${baseId}_confirm`}
-            label="Confirm New Password"
-            value={confirmPassword}
-            onChange={setConfirmPassword}
-            placeholder="Re-enter your new password"
-            autoComplete="new-password"
-            show={showConfirm}
-            onToggleShow={() => setShowConfirm((prev) => !prev)}
-          />
+          {[
+            {
+              id: `${baseId}_current`,
+              label: 'Current Password',
+              value: currentPassword,
+              onChange: setCurrentPassword,
+              placeholder: 'Enter your current password',
+              autoComplete: 'current-password',
+            },
+            {
+              id: `${baseId}_new`,
+              label: 'New Password',
+              value: newPassword,
+              onChange: setNewPassword,
+              placeholder: 'At least 8 characters',
+              autoComplete: 'new-password',
+            },
+            {
+              id: `${baseId}_confirm`,
+              label: 'Confirm New Password',
+              value: confirmPassword,
+              onChange: setConfirmPassword,
+              placeholder: 'Re-enter your new password',
+              autoComplete: 'new-password',
+            },
+          ].map((field) => (
+            <div key={field.id} className="space-y-1.5">
+              <Label htmlFor={field.id} className="text-xs font-semibold">
+                {field.label}
+              </Label>
+              <PasswordInput
+                id={field.id}
+                value={field.value}
+                onChange={(e) => field.onChange(e.target.value)}
+                placeholder={field.placeholder}
+                autoComplete={field.autoComplete}
+                required
+                className="h-10 text-xs rounded-xl"
+              />
+            </div>
+          ))}
 
           <div className="pt-2 flex justify-end">
             <Button
