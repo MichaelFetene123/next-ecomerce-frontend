@@ -87,8 +87,10 @@ export interface AdminPayment {
   currency: string;
   status: 'initiated' | 'success' | 'failed';
   channel: string | null;
+  webhook_payload?: Record<string, unknown> | null;
   verified_at: string | null;
   created_at: string;
+  updated_at?: string;
   order?: {
     id: number;
     order_number: string;
@@ -99,6 +101,7 @@ export interface AdminPayment {
       id: number;
       name: string;
       email: string;
+      phone?: string | null;
     } | null;
   } | null;
 }

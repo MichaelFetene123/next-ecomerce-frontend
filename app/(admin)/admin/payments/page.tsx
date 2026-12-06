@@ -1,12 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { useAdminPayments } from '@/hooks/admin/use-admin-management';
+import { AdminPayment, useAdminPayments } from '@/hooks/admin/use-admin-management';
 import { AdminTableSkeleton } from '@/components/skeletons/admin/admin-table-skeleton';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import {
   CreditCard,
@@ -17,6 +24,8 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  ShoppingBag,
+  User as UserIcon,
 } from 'lucide-react';
 
 export default function AdminPaymentsPage() {
@@ -24,6 +33,7 @@ export default function AdminPaymentsPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'success' | 'initiated' | 'failed'>('all');
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [selectedPayment, setSelectedPayment] = useState<AdminPayment | null>(null);
 
   useEffect(() => {
     if (search === debouncedSearch) return;
@@ -185,7 +195,18 @@ export default function AdminPaymentsPage() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {transactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-muted/30 transition-colors">
+                  <tr
+                    key={tx.id}
+                    onClick={() => setSelectedPayment(tx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedPayment(tx);
+                      }
+                    }}
+                    tabIndex={0}
+                    className="hover:bg-muted/30 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:bg-muted/40"
+                  >
                     <td className="p-4 pl-6 font-mono font-semibold text-foreground">{tx.tx_ref}</td>
 
                     <td className="p-4 font-mono text-muted-foreground">
@@ -257,6 +278,122 @@ export default function AdminPaymentsPage() {
           )}
         </Card>
       )}
+
+      {/* Payment Detail Dialog */}
+      <Dialog
+        open={Boolean(selectedPayment)}
+        onOpenChange={(open) => !open && setSelectedPayment(null)}
+      >
+        <DialogContent className="max-w-xl bg-card text-card-foreground border-border">
+          {selectedPayment && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 flex-wrap text-base">
+                  <span className="font-mono">{selectedPayment.tx_ref}</span>
+                  {selectedPayment.status === 'success' ? (
+                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-bold py-0 h-5">
+                      <CheckCircle2 className="w-3 h-3 mr-1" /> Success
+                    </Badge>
+                  ) : selectedPayment.status === 'failed' ? (
+                    <Badge variant="destructive" className="text-[10px] font-bold py-0 h-5">
+                      <XCircle className="w-3 h-3 mr-1" /> Failed
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-amber-600 dark:text-amber-400 text-[10px] font-bold py-0 h-5">
+                      <Clock className="w-3 h-3 mr-1" /> Initiated
+                    </Badge>
+                  )}
+                </DialogTitle>
+                <DialogDescription className="text-xs">
+                  Payment #{selectedPayment.id} · Initiated on {formatDate(selectedPayment.created_at)}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 text-xs max-h-[70vh] overflow-y-auto pr-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {/* Gateway Transaction Info */}
+                  <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1.5">
+                    <p className="font-semibold text-foreground flex items-center gap-1.5">
+                      <CreditCard className="w-3.5 h-3.5 text-primary dark:text-secondary" />
+                      Transaction Info
+                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Amount</span>
+                      <span className="font-bold text-foreground">
+                        {formatCurrency(selectedPayment.amount, selectedPayment.currency || 'ETB')}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Channel</span>
+                      <span className="text-foreground capitalize">
+                        {selectedPayment.channel || 'Chapa'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Chapa Ref</span>
+                      <span className="font-mono text-foreground truncate max-w-40">
+                        {selectedPayment.chapa_reference || 'N/A'}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Verified At</span>
+                      <span className="text-foreground">
+                        {selectedPayment.verified_at ? formatDate(selectedPayment.verified_at) : 'Pending'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Order & Customer Info */}
+                  <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1.5">
+                    <p className="font-semibold text-foreground flex items-center gap-1.5">
+                      <ShoppingBag className="w-3.5 h-3.5 text-primary dark:text-secondary" />
+                      Order &amp; Customer
+                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">Order</span>
+                      <span className="font-mono font-semibold text-foreground">
+                        {selectedPayment.order?.order_number || `#${selectedPayment.order_id}`}
+                      </span>
+                    </div>
+                    {selectedPayment.order?.status && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground">Order Status</span>
+                        <Badge variant="outline" className="text-[10px] capitalize py-0 h-4">
+                          {selectedPayment.order.status}
+                        </Badge>
+                      </div>
+                    )}
+                    <div className="pt-1 border-t border-border/50 space-y-1">
+                      <p className="text-foreground font-medium flex items-center gap-1.5">
+                        <UserIcon className="w-3 h-3 text-muted-foreground" />
+                        <span>{selectedPayment.order?.user?.name || 'Customer'}</span>
+                      </p>
+                      <p className="text-muted-foreground break-all">
+                        {selectedPayment.order?.user?.email || 'N/A'}
+                      </p>
+                      {selectedPayment.order?.user?.phone && (
+                        <p className="text-muted-foreground font-mono">
+                          {selectedPayment.order.user.phone}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Gateway Payload */}
+                {selectedPayment.webhook_payload && (
+                  <div className="space-y-1.5">
+                    <p className="font-semibold text-foreground">Gateway Verification Payload</p>
+                    <pre className="p-3 rounded-lg border border-border bg-muted/30 text-[11px] font-mono text-muted-foreground overflow-x-auto max-h-48">
+                      {JSON.stringify(selectedPayment.webhook_payload, null, 2)}
+                    </pre>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
