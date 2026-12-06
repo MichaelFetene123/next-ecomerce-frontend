@@ -112,12 +112,8 @@ function RegisterForm() {
               className={`h-12 ${phoneError ? 'border-destructive' : ''}`}
               placeholder="0911121314 or +251 911 121 314"
             />
-            {phoneError ? (
+            {phoneError && (
               <p className="text-xs text-destructive">{phoneError}</p>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Ethiopian format (09... / 07...) or international with country code (+251...).
-              </p>
             )}
           </div>
 
