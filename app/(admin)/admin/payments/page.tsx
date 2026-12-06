@@ -26,7 +26,10 @@ import {
   ChevronRight,
   ShoppingBag,
   User as UserIcon,
+  Copy,
+  Check,
 } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function AdminPaymentsPage() {
   const [page, setPage] = useState(1);
@@ -34,6 +37,18 @@ export default function AdminPaymentsPage() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedPayment, setSelectedPayment] = useState<AdminPayment | null>(null);
+  const [copiedField, setCopiedField] = useState<'tx_ref' | 'chapa_ref' | null>(null);
+
+  const handleCopy = async (value: string, field: 'tx_ref' | 'chapa_ref', label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      toast.success(`${label} copied to clipboard.`);
+      setTimeout(() => setCopiedField((prev) => (prev === field ? null : prev)), 1500);
+    } catch {
+      toast.error(`Unable to copy ${label}.`);
+    }
+  };
 
   useEffect(() => {
     if (search === debouncedSearch) return;
@@ -53,6 +68,13 @@ export default function AdminPaymentsPage() {
 
   const transactions = response?.data || [];
   const summary = response?.summary;
+  const totalTransactionsCount = summary
+    ? summary.successful_count + summary.initiated_count + summary.failed_count
+    : undefined;
+  const successRate =
+    totalTransactionsCount && totalTransactionsCount > 0 && summary
+      ? Math.round((summary.successful_count / totalTransactionsCount) * 100)
+      : 0;
   const currentPage = response?.current_page ?? 1;
   const lastPage = response?.last_page ?? 1;
   const total = response?.total ?? 0;
@@ -113,15 +135,16 @@ export default function AdminPaymentsPage() {
 
         <Card className="p-5 border-border bg-card shadow-none rounded-xl space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-muted-foreground">Verification Route</span>
+            <span className="text-xs font-medium text-muted-foreground">Transaction Health</span>
             <Badge variant="secondary" className="text-[10px] font-bold py-0">
-              Protected
+              {successRate}% Success
             </Badge>
           </div>
-          <div className="text-sm font-mono font-bold text-foreground">/api/checkout/verify</div>
+          <div className="text-xl font-bold text-foreground">
+            {summary?.failed_count ?? 0} failed · {summary?.initiated_count ?? 0} pending
+          </div>
           <p className="text-xs text-muted-foreground">
-            Webhook endpoint at{' '}
-            <code className="text-xs bg-muted px-1 rounded">/api/webhooks/chapa</code>.
+            {summary?.successful_count ?? 0} of {totalTransactionsCount ?? 0} total gateway attempts settled.
           </p>
         </Card>
       </div>
@@ -129,22 +152,34 @@ export default function AdminPaymentsPage() {
       {/* Filters & Search */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div className="flex items-center gap-1.5 p-1 bg-muted/60 rounded-xl border border-border self-start">
-          {(['all', 'success', 'initiated', 'failed'] as const).map((st) => (
-            <button
-              key={st}
-              onClick={() => {
-                setStatusFilter(st);
-                setPage(1);
-              }}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${
-                statusFilter === st
-                  ? 'bg-background text-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              {st}
-            </button>
-          ))}
+          {(['all', 'success', 'initiated', 'failed'] as const).map((st) => {
+            const count =
+              st === 'all'
+                ? totalTransactionsCount
+                : st === 'success'
+                ? summary?.successful_count
+                : st === 'initiated'
+                ? summary?.initiated_count
+                : summary?.failed_count;
+
+            return (
+              <button
+                key={st}
+                onClick={() => {
+                  setStatusFilter(st);
+                  setPage(1);
+                }}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors cursor-pointer ${
+                  statusFilter === st
+                    ? 'bg-background text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {st}
+                {typeof count === 'number' ? ` (${count})` : ''}
+              </button>
+            );
+          })}
         </div>
 
         <div className="relative max-w-sm w-full">
@@ -290,6 +325,18 @@ export default function AdminPaymentsPage() {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 flex-wrap text-base">
                   <span className="font-mono">{selectedPayment.tx_ref}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(selectedPayment.tx_ref, 'tx_ref', 'Transaction Ref')}
+                    title="Copy transaction reference"
+                    className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                  >
+                    {copiedField === 'tx_ref' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
                   {selectedPayment.status === 'success' ? (
                     <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[10px] font-bold py-0 h-5">
                       <CheckCircle2 className="w-3 h-3 mr-1" /> Success
@@ -331,9 +378,27 @@ export default function AdminPaymentsPage() {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted-foreground">Chapa Ref</span>
-                      <span className="font-mono text-foreground truncate max-w-40">
-                        {selectedPayment.chapa_reference || 'N/A'}
-                      </span>
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span className="font-mono text-foreground truncate max-w-36">
+                          {selectedPayment.chapa_reference || 'N/A'}
+                        </span>
+                        {selectedPayment.chapa_reference && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopy(selectedPayment.chapa_reference!, 'chapa_ref', 'Chapa Reference')
+                            }
+                            title="Copy Chapa reference"
+                            className="p-0.5 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+                          >
+                            {copiedField === 'chapa_ref' ? (
+                              <Check className="w-3 h-3 text-emerald-500" />
+                            ) : (
+                              <Copy className="w-3 h-3" />
+                            )}
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-muted-foreground">Verified At</span>
