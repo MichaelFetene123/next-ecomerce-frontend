@@ -42,6 +42,23 @@ import { toast } from 'sonner';
 const STATUS_TABS = ['all', 'pending', 'paid', 'completed', 'cancelled'] as const;
 type OrderFilterTab = (typeof STATUS_TABS)[number];
 
+const ORDER_ACTIONS_BY_STATUS: Record<
+  OrderStatus,
+  Array<{ status: OrderStatus; label: string; destructive?: boolean }>
+> = {
+  pending: [
+    { status: 'paid', label: 'Mark as Paid' },
+    { status: 'cancelled', label: 'Cancel Order', destructive: true },
+  ],
+  paid: [
+    { status: 'completed', label: 'Mark as Completed' },
+    { status: 'cancelled', label: 'Cancel Order', destructive: true },
+  ],
+  completed: [],
+  cancelled: [],
+  failed: [],
+};
+
 export default function AdminOrdersPage() {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState<OrderFilterTab>('all');
@@ -257,37 +274,42 @@ export default function AdminOrdersPage() {
                       onClick={(e) => e.stopPropagation()}
                       onKeyDown={(e) => e.stopPropagation()}
                     >
-                      <div className="flex items-center justify-end">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="rounded-lg cursor-pointer"
-                                disabled={updateStatusMutation.isPending}
-                                aria-label="Change order status"
-                              >
-                                <MoreVertical className="w-4 h-4" />
-                              </Button>
-                            }
-                          />
-                          <DropdownMenuContent align="end" className="text-xs">
-                            {(['pending', 'paid', 'completed', 'cancelled', 'failed'] as OrderStatus[]).map(
-                              (nextStatus) => (
-                                <DropdownMenuItem
-                                  key={nextStatus}
-                                  disabled={order.status === nextStatus}
-                                  onClick={() => handleStatusChange(order, nextStatus)}
-                                  className="cursor-pointer capitalize"
+                      {ORDER_ACTIONS_BY_STATUS[order.status].length > 0 ? (
+                        <div className="flex items-center justify-end">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  className="rounded-lg cursor-pointer"
+                                  disabled={updateStatusMutation.isPending}
+                                  aria-label="Order actions"
                                 >
-                                  Mark as {nextStatus}
+                                  <MoreVertical className="w-4 h-4" />
+                                </Button>
+                              }
+                            />
+                            <DropdownMenuContent align="end" className="text-xs">
+                              {ORDER_ACTIONS_BY_STATUS[order.status].map((action) => (
+                                <DropdownMenuItem
+                                  key={action.status}
+                                  onClick={() => handleStatusChange(order, action.status)}
+                                  className={`cursor-pointer ${
+                                    action.destructive
+                                      ? 'text-destructive focus:text-destructive'
+                                      : ''
+                                  }`}
+                                >
+                                  {action.label}
                                 </DropdownMenuItem>
-                              )
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground text-xs pr-2">—</span>
+                      )}
                     </td>
                   </tr>
                 ))}
