@@ -12,13 +12,18 @@ const CATEGORY_ATTRIBUTE_GROUPS: CategoryAttributeGroup[] = [
   },
   {
     keywords: ['bra', 'bralette', 'intimate', 'lingerie', 'underwear'],
-    attributeSlugs: ['band-size', 'cup-size', 'size', 'color', 'underwire-type', 'padding-level', 'strap-style', 'material'],
+    attributeSlugs: ['band-size', 'cup-size', 'size', 'color', 'gender', 'underwire-type', 'padding-level', 'strap-style', 'material'],
   },
   {
     keywords: ['lipstick', 'makeup', 'lip', 'cosmetic', 'skincare', 'serum', 'cream', 'cleanser', 'glow', 'lotion', 'scrub', 'body-care', 'oil'],
-    attributeSlugs: ['shade-color', 'color', 'finish', 'size', 'skin-type', 'coverage', 'formulation', 'waterproof'],
+    attributeSlugs: ['shade-color', 'color', 'finish', 'size', 'gender', 'skin-type', 'coverage', 'formulation', 'waterproof'],
   },
 ];
+
+function matchesCategoryKeyword(haystack: string, keyword: string): boolean {
+  const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${escaped}s?([^a-z0-9]|$)`, 'i').test(haystack);
+}
 
 /**
  * Resolve relevant attribute slugs for a selected product category (and its parent),
@@ -37,7 +42,7 @@ export function getRelevantAttributeSlugsForCategory(
     .toLowerCase();
 
   for (const group of CATEGORY_ATTRIBUTE_GROUPS) {
-    if (group.keywords.some((kw) => haystack.includes(kw))) {
+    if (group.keywords.some((kw) => matchesCategoryKeyword(haystack, kw))) {
       return group.attributeSlugs;
     }
   }

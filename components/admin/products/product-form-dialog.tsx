@@ -106,6 +106,7 @@ function ProductFormDialogContent({
 
   // Staged files for create mode
   const [stagedFiles, setStagedFiles] = useState<File[]>([]);
+  const [showAllAttributes, setShowAllAttributes] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const { flatCategories } = flattenCategoryTree(categories);
@@ -116,7 +117,7 @@ function ProductFormDialogContent({
     selectedCategory,
     flatCategories,
     selectedAttributeValueIds,
-    false
+    showAllAttributes
   );
 
   // Keep auto-generated slug synced with title unless user customized it
@@ -449,13 +450,26 @@ function ProductFormDialogContent({
         {/* TAB 2: Attributes & Options */}
         {activeTab === 'attributes' && (
           <div className="space-y-5">
-            <div>
-              <h4 className="text-xs font-semibold text-foreground">Product Variations &amp; Attributes</h4>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
-                {isAttributesFiltered && selectedCategory
-                  ? `Showing attributes tailored for ${selectedCategory.name}.`
-                  : 'Select applicable cosmetics & fashion attributes for this product variant.'}
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h4 className="text-xs font-semibold text-foreground">Product Variations &amp; Attributes</h4>
+                <p className="text-[11px] text-muted-foreground mt-0.5">
+                  {isAttributesFiltered && selectedCategory
+                    ? `Showing attributes tailored for ${selectedCategory.name}.`
+                    : 'Select applicable cosmetics & fashion attributes for this product variant.'}
+                </p>
+              </div>
+              {(isAttributesFiltered || showAllAttributes) && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowAllAttributes((prev) => !prev)}
+                  className="h-7 px-2.5 text-[11px] self-start sm:self-auto cursor-pointer"
+                >
+                  {showAllAttributes ? 'Show Tailored Only' : 'Show All Attributes'}
+                </Button>
+              )}
             </div>
 
             {visibleAttributes.length === 0 ? (
