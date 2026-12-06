@@ -31,7 +31,7 @@ const TelegramIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
 );
 
 export default function AboutPage() {
-  const telegramUsername = process.env.NEXT_PUBLIC_TELEGRAM_USERNAME || 'WendeCosmetics';
+  const telegramUsername = process.env.NEXT_PUBLIC_TELEGRAM_USERNAME || 'wendeCosmo';
   const telegramUrl =
     process.env.NEXT_PUBLIC_TELEGRAM_URL ||
     `https://t.me/${telegramUsername.replace(/^@/, '')}`;

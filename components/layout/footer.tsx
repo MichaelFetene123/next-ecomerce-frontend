@@ -24,7 +24,7 @@ export const Footer: React.FC = () => {
   const pathname = usePathname();
 
   // You can set NEXT_PUBLIC_TELEGRAM_URL or NEXT_PUBLIC_TELEGRAM_USERNAME in .env
-  const telegramUsername = process.env.NEXT_PUBLIC_TELEGRAM_USERNAME || 'WendeCosmetics';
+  const telegramUsername = process.env.NEXT_PUBLIC_TELEGRAM_USERNAME || 'wendeCosmo';
   const telegramUrl =
     process.env.NEXT_PUBLIC_TELEGRAM_URL ||
     `https://t.me/${telegramUsername.replace(/^@/, '')}`;
