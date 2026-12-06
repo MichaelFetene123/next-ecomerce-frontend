@@ -373,6 +373,9 @@ export default function AdminOrdersPage() {
                     <span className="text-muted-foreground block">
                       {selectedOrder.user?.email}
                     </span>
+                    <span className="text-muted-foreground block font-mono">
+                      {selectedOrder.user?.phone || 'Phone not provided'}
+                    </span>
                   </div>
 
                   <div className="p-3 rounded-lg border border-border bg-muted/20 space-y-1">

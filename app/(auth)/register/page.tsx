@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { getApiErrorMessage, getSafeRedirectPath } from '@/lib/utils';
+import { validateInternationalPhone } from '@/lib/phone';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
@@ -19,13 +20,26 @@ function RegisterForm() {
   
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !password || !passwordConfirmation) return;
+    if (!name.trim() || !email.trim() || !password || !passwordConfirmation) {
+      toast.error('Please fill in all required fields.');
+      return;
+    }
+
+    const phoneValidation = validateInternationalPhone(phone);
+    if (!phoneValidation.valid) {
+      setPhoneError(phoneValidation.error ?? 'Invalid phone number.');
+      toast.error(phoneValidation.error ?? 'Invalid phone number.');
+      return;
+    }
+    setPhoneError(null);
 
     if (password !== passwordConfirmation) {
       toast.error('Passwords do not match');
@@ -35,8 +49,9 @@ function RegisterForm() {
     setIsLoading(true);
     try {
       await register.mutateAsync({ 
-        name, 
-        email, 
+        name: name.trim(), 
+        email: email.trim(), 
+        phone: phoneValidation.normalized,
         password, 
         password_confirmation: passwordConfirmation 
       });
@@ -79,6 +94,31 @@ function RegisterForm() {
               className="h-12" 
               placeholder="you@company.com"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="phone" className="font-semibold">
+              Phone Number <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="phone"
+              type="tel"
+              required
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                if (phoneError) setPhoneError(null);
+              }}
+              className={`h-12 ${phoneError ? 'border-destructive' : ''}`}
+              placeholder="0911121314 or +251 911 121 314"
+            />
+            {phoneError ? (
+              <p className="text-xs text-destructive">{phoneError}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Ethiopian format (09... / 07...) or international with country code (+251...).
+              </p>
+            )}
           </div>
 
           <div className="space-y-2">
