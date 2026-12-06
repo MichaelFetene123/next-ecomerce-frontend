@@ -29,7 +29,6 @@ import { formatCurrency, formatDate, getApiErrorMessage } from '@/lib/utils';
 import {
   ShoppingBag,
   Search,
-  Eye,
   MoreVertical,
   CheckCircle2,
   Clock,
@@ -138,12 +137,12 @@ export default function AdminOrdersPage() {
               st === 'all'
                 ? summary?.all
                 : st === 'pending'
-                ? summary?.pending
-                : st === 'paid'
-                ? summary?.paid
-                : st === 'cancelled'
-                ? summary?.cancelled
-                : undefined;
+                  ? summary?.pending
+                  : st === 'paid'
+                    ? summary?.paid
+                    : st === 'cancelled'
+                      ? summary?.cancelled
+                      : undefined;
 
             return (
               <button
@@ -152,11 +151,10 @@ export default function AdminOrdersPage() {
                   setStatusFilter(st);
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${
-                  statusFilter === st
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${statusFilter === st
                     ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
-                }`}
+                  }`}
               >
                 {st}
                 {typeof count === 'number' ? ` (${count})` : ''}
@@ -215,7 +213,18 @@ export default function AdminOrdersPage() {
               </thead>
               <tbody className="divide-y divide-border/60">
                 {orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-muted/30 transition-colors">
+                  <tr
+                    key={order.id}
+                    onClick={() => setSelectedOrder(order)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedOrder(order);
+                      }
+                    }}
+                    tabIndex={0}
+                    className="hover:bg-muted/30 transition-colors cursor-pointer focus-visible:outline-hidden focus-visible:bg-muted/40"
+                  >
                     <td className="p-4 pl-6 font-mono font-semibold text-foreground">
                       {order.order_number}
                     </td>
@@ -243,24 +252,19 @@ export default function AdminOrdersPage() {
                       {order.tx_ref || 'N/A'}
                     </td>
 
-                    <td className="p-4 pr-6 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setSelectedOrder(order)}
-                          className="h-7 text-xs rounded-lg gap-1"
-                        >
-                          <Eye className="w-3 h-3" /> Details
-                        </Button>
-
+                    <td
+                      className="p-4 pr-6 text-right"
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      <div className="flex items-center justify-end">
                         <DropdownMenu>
                           <DropdownMenuTrigger
                             render={
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
-                                className="rounded-lg"
+                                className="rounded-lg cursor-pointer"
                                 disabled={updateStatusMutation.isPending}
                                 aria-label="Change order status"
                               >
@@ -388,9 +392,9 @@ export default function AdminOrdersPage() {
                       item.variant_attributes_snapshot && item.variant_attributes_snapshot.length > 0
                         ? item.variant_attributes_snapshot
                         : (item.variant?.attribute_values ?? []).map((av) => ({
-                            attribute: av.attribute?.name,
-                            value: av.value,
-                          }));
+                          attribute: av.attribute?.name,
+                          value: av.value,
+                        }));
 
                     return (
                       <div key={item.id} className="p-3 flex items-start justify-between gap-2">
