@@ -8,6 +8,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AUTH_QUERY_KEY } from '@/components/querykeys';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { getApiErrorMessage, getSafeRedirectPath } from '@/lib/utils';
@@ -69,13 +70,12 @@ function LoginForm() {
                 Forgot password?
               </Link>
             </div>
-            <Input 
-              id="password" 
-              type="password" 
-              required 
+            <PasswordInput
+              id="password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-12" 
+              className="h-12"
             />
           </div>
 

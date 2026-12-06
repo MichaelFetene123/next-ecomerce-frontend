@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useRegister } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { getApiErrorMessage, getSafeRedirectPath } from '@/lib/utils';
@@ -119,25 +120,23 @@ function RegisterForm() {
 
           <div className="space-y-2">
             <Label htmlFor="password" className="font-semibold">Password</Label>
-            <Input 
-              id="password" 
-              type="password" 
-              required 
+            <PasswordInput
+              id="password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="h-12" 
+              className="h-12"
             />
           </div>
           
           <div className="space-y-2">
             <Label htmlFor="password_confirmation" className="font-semibold">Confirm Password</Label>
-            <Input 
-              id="password_confirmation" 
-              type="password" 
-              required 
+            <PasswordInput
+              id="password_confirmation"
+              required
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
-              className="h-12" 
+              className="h-12"
             />
           </div>
 
