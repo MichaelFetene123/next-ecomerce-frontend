@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { User, Palette, Settings, LogOut } from 'lucide-react';
+import { User, Palette, MapPin, KeyRound, LogOut } from 'lucide-react';
 import { useLogout, useUser } from '@/hooks/use-auth';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 const navItems = [
   { name: 'Profile', href: '/account', icon: User, exact: true },
   { name: 'Appearance', href: '/account/appearance', icon: Palette, exact: false },
-  { name: 'Settings', href: '/account/settings', icon: Settings, exact: false },
+  { name: 'Delivery Addresses', href: '/account/addresses', icon: MapPin, exact: false },
+  { name: 'Change Password', href: '/account/password', icon: KeyRound, exact: false },
 ];
 
 const AccountLayoutFallback = (
