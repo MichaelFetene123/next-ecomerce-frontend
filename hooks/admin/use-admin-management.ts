@@ -154,6 +154,7 @@ export function useAdminOrders(params: {
       return response.data;
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -190,6 +191,7 @@ export function useAdminCustomers(params: {
       return response.data;
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -208,6 +210,7 @@ export function useAdminPayments(params: {
       return response.data;
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -219,6 +222,7 @@ export function useAdminCategories() {
       return response.data.data || [];
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 

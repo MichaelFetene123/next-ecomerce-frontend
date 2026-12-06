@@ -66,5 +66,6 @@ export function useAdminDashboardMetrics() {
       };
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }

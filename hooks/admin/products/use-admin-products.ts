@@ -388,6 +388,7 @@ export function useAdminAttributes() {
       return response.data.data;
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 

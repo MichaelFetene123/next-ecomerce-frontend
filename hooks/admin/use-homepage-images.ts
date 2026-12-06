@@ -16,6 +16,7 @@ export function useAdminHomepageImages() {
       return response.data;
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 

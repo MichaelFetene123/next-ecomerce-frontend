@@ -20,6 +20,7 @@ export function useAdminShippingInfoList() {
       return response.data.data ?? [];
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 

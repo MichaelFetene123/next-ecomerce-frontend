@@ -24,6 +24,7 @@ export function useAdminAttributesList() {
       return response.data.data ?? [];
     },
     staleTime: 0,
+    refetchOnWindowFocus: true,
   });
 }
 
