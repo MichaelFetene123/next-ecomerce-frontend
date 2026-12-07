@@ -37,7 +37,7 @@ export function getImageUrl(path: string | undefined): string {
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
   if (path.startsWith('/placeholder') || path === 'placeholder-product.jpg') return '/placeholder-product.jpg';
   const cleanPath = path.startsWith('/') ? path.slice(1) : path;
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').replace(/\/+$/, '');
 
   if (cleanPath.startsWith('uploads/') || cleanPath.startsWith('storage/')) {
     return `${apiUrl}/${cleanPath}`;
