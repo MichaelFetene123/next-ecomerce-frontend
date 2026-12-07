@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
-import { User, LoginCredentials, RegisterCredentials } from '@/types/auth';
+import { User, LoginCredentials, RegisterCredentials, UpdateProfilePayload } from '@/types/auth';
 import {
   ADDRESSES_QUERY_KEY,
   ADMIN_QUERY_KEY,
@@ -73,6 +73,21 @@ export function useRegister() {
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEY });
+    },
+  });
+}
+
+export function useUpdateProfile(endpoint = '/api/account/profile') {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: UpdateProfilePayload) => {
+      const response = await apiClient.put<{ data: User; message: string }>(endpoint, payload);
+      return response.data;
+    },
+    onSuccess: (response) => {
+      queryClient.setQueryData(AUTH_QUERY_KEY, response.data);
+      queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
     },
   });
 }
