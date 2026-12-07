@@ -1,6 +1,7 @@
 import React from 'react';
 import { CartItem } from '@/hooks/use-cart';
-import { formatCurrency, getImageUrl } from '@/lib/utils';
+import { getImageUrl } from '@/lib/utils';
+import { PriceDisplay } from '@/components/catalog/price-display';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -26,6 +27,7 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
     item.product.variants?.[0];
 
   const price = activeVariant?.price ?? 0;
+  const compareAtPrice = activeVariant?.compare_at_price;
   const maxStock = Number(activeVariant?.stock_quantity ?? 0);
   const canIncrement = maxStock <= 0 || item.quantity < maxStock;
 
@@ -48,9 +50,13 @@ export const CartItemRow: React.FC<CartItemRowProps> = ({
           {item.selectedColor && item.selectedSize && ' • '}
           {item.selectedSize && `Size: ${item.selectedSize}`}
         </p>
-        <div className="font-geist text-xs font-semibold text-foreground mt-1">
-          {formatCurrency(price)}
-        </div>
+        <PriceDisplay
+          price={price}
+          compareAtPrice={compareAtPrice}
+          className="mt-1"
+          priceClassName="text-xs font-semibold"
+          compareAtClassName="text-[11px]"
+        />
       </div>
 
       <div className="flex flex-col items-end gap-2 shrink-0">

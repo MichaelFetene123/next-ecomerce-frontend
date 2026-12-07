@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { Product } from '@/types/catalog';
-import { formatCurrency, getImageUrl } from '@/lib/utils';
+import { getImageUrl } from '@/lib/utils';
+import { PriceDisplay } from '@/components/catalog/price-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -121,16 +122,12 @@ export function ProductTableRow({
 
       {/* Price */}
       <td className="p-4 text-xs whitespace-nowrap">
-        <div className="flex items-baseline gap-1.5">
-          <span className="font-semibold text-foreground">
-            {formatCurrency(price)}
-          </span>
-          {compareAtPrice && Number(compareAtPrice) > Number(price) && (
-            <span className="text-[10px] text-muted-foreground line-through">
-              {formatCurrency(compareAtPrice)}
-            </span>
-          )}
-        </div>
+        <PriceDisplay
+          price={price}
+          compareAtPrice={compareAtPrice}
+          priceClassName="font-semibold"
+          compareAtClassName="text-[10px]"
+        />
       </td>
 
       {/* Stock Quantity (Interactive) */}

@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { Product } from '@/types/catalog';
-import { formatCurrency, getImageUrl } from '@/lib/utils';
+import { getImageUrl } from '@/lib/utils';
+import { PriceDisplay } from '@/components/catalog/price-display';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -43,9 +44,7 @@ export function ProductDetailDialog({
 
   const sku = defaultVariant?.sku || 'N/A';
   const price = Number(defaultVariant?.price ?? 0);
-  const compareAtPrice = defaultVariant?.compare_at_price
-    ? Number(defaultVariant.compare_at_price)
-    : null;
+  const compareAtPrice = defaultVariant?.compare_at_price;
   const stockQuantity = defaultVariant?.stock_quantity ?? 0;
 
   const category = product.category;
@@ -143,16 +142,13 @@ export function ProductDetailDialog({
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Price
                 </p>
-                <div className="flex items-baseline gap-2 mt-1">
-                  <span className="text-base font-bold text-foreground">
-                    {formatCurrency(price)}
-                  </span>
-                  {compareAtPrice !== null && compareAtPrice > price && (
-                    <span className="text-[11px] text-muted-foreground line-through">
-                      {formatCurrency(compareAtPrice)}
-                    </span>
-                  )}
-                </div>
+                <PriceDisplay
+                  price={price}
+                  compareAtPrice={compareAtPrice}
+                  className="gap-2 mt-1"
+                  priceClassName="text-base font-bold"
+                  compareAtClassName="text-[11px]"
+                />
               </div>
 
               <div>

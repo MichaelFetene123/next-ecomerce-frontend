@@ -10,8 +10,8 @@ import { useRequireAuth } from '@/hooks/use-require-auth';
 import { ProductDetailSkeleton } from '@/components/skeletons/product-detail-skeleton';
 import { ImageGallery } from '@/components/catalog/image-gallery';
 import { VariantMatrix } from '@/components/catalog/variant-matrix';
+import { PriceDisplay } from '@/components/catalog/price-display';
 import { BackButton } from '@/components/ui/back-button';
-import { formatCurrency } from '@/lib/utils';
 import { ChevronRight, Minus, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 import { ProductVariant } from '@/types/catalog';
 import { toast } from 'sonner';
@@ -33,6 +33,9 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
   const activeVariant = selectedVariant || product?.variants?.find((v) => v.is_default) || product?.variants?.[0] || null;
 
   const currentPrice = activeVariant ? activeVariant.price : (product?.variants?.[0]?.price || 0);
+  const currentCompareAtPrice = activeVariant
+    ? activeVariant.compare_at_price
+    : (product?.variants?.[0]?.compare_at_price ?? null);
   const currentStock = activeVariant ? Number(activeVariant.stock_quantity) : Number(product?.variants?.[0]?.stock_quantity || 0);
   const isOutOfStock = currentStock <= 0;
 
@@ -198,9 +201,13 @@ export function ProductDetailClient({ params }: { params: Promise<{ slug: string
               {product.title}
             </h1>
 
-            <div className="text-3xl font-bold text-foreground mb-8">
-              {formatCurrency(currentPrice)}
-            </div>
+            <PriceDisplay
+              price={currentPrice}
+              compareAtPrice={currentCompareAtPrice}
+              className="gap-3 mb-8"
+              priceClassName="text-3xl font-bold"
+              compareAtClassName="text-lg"
+            />
           </div>
 
           <hr className="border-border mb-8" />

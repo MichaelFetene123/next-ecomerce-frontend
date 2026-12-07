@@ -1,6 +1,7 @@
 import React from 'react';
 import { Product } from '@/types/catalog';
-import { formatCurrency, getImageUrl } from '@/lib/utils';
+import { getImageUrl } from '@/lib/utils';
+import { PriceDisplay } from '@/components/catalog/price-display';
 import { Plus } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const defaultVariant =
     product.variants?.find((v) => v.is_default) || product.variants?.[0];
   const price = defaultVariant?.price || 0;
+  const compareAtPrice = defaultVariant?.compare_at_price;
   const stock = defaultVariant?.stock_quantity || 0;
 
   const isOutOfStock = stock <= 0;
@@ -75,9 +77,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
 
         <div className="mt-auto flex items-end justify-between pt-2">
-          <span className="font-geist text-sm text-foreground font-semibold">
-            {formatCurrency(price)}
-          </span>
+          <PriceDisplay
+            price={price}
+            compareAtPrice={compareAtPrice}
+            priceClassName="text-sm font-semibold"
+            compareAtClassName="text-xs"
+          />
         </div>
       </CardContent>
 
