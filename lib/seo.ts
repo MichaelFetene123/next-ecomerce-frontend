@@ -10,7 +10,7 @@ export const API_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, '') || 'http://localhost:8000';
 
 export const DEFAULT_DESCRIPTION =
-  'Curated luxury cosmetics, clean botanical skincare, signature perfumes, and nourishing body care delivered across Ethiopia.';
+'Wende Cosmetics in Arba Minch, Ethiopia — shop luxury cosmetics, clean botanical skincare, signature perfumes, and beauty essentials with fast nationwide delivery.';
 
 /**
  * Safely fetch public JSON from the Laravel API for SSR metadata, sitemap, and JSON-LD.
@@ -55,9 +55,17 @@ export function truncateDescription(text: string | null | undefined, maxLength =
 export function buildOrganizationJsonLd() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    '@type': ['Organization', 'HealthAndBeautyBusiness'],
     name: SITE_NAME,
     url: SITE_URL,
+    description: DEFAULT_DESCRIPTION,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Arba Minch',
+      addressRegion: 'South Ethiopia',
+      addressCountry: 'ET',
+    },
+    areaServed: ['Arba Minch', 'Ethiopia'],
   };
 }
 

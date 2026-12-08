@@ -13,10 +13,19 @@ import {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} - Pure Botanical Beauty & Luxury Essentials`,
+    default: `${SITE_NAME} Arba Minch — Cosmetics, Skincare & Beauty Essentials`,
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "Wende Cosmetics",
+    "Wende Cosmetics Arba Minch",
+    "cosmetics",
+    "cosmetics Arba Minch",
+    "skincare Arba Minch",
+    "perfumes Ethiopia",
+    "beauty essentials Ethiopia",
+  ],
   alternates: {
     canonical: "/",
   },
@@ -25,12 +34,12 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_US",
     url: SITE_URL,
-    title: `${SITE_NAME} — Pure Botanical Beauty & Luxury Essentials`,
+    title: `${SITE_NAME} Arba Minch — Cosmetics, Skincare & Beauty Essentials`,
     description: DEFAULT_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Pure Botanical Beauty & Luxury Essentials`,
+    title: `${SITE_NAME} Arba Minch — Cosmetics, Skincare & Beauty Essentials`,
     description: DEFAULT_DESCRIPTION,
   },
   robots: {

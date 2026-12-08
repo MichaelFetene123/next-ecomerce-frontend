@@ -16,7 +16,7 @@ import {
 export const metadata: Metadata = {
   title: 'About Us',
   description:
-    'Discover the story behind Wende Cosmetics. Clean botanical skincare, signature perfumes, cloud-comfort bras, and nourishing body care powered by seamless checkout.',
+  'Discover Wende Cosmetics in Arba Minch, Ethiopia — clean botanical skincare, luxury cosmetics, signature perfumes, cloud-comfort bras, and nourishing body care.',
   alternates: {
     canonical: '/about',
   },
