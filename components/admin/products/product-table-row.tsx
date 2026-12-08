@@ -78,10 +78,10 @@ export function ProductTableRow({
       {/* Product Image & Title (clickable Product column only) */}
       <td
         onClick={() => onView(product)}
-        className="p-4 pl-2 cursor-pointer"
-        title="Click to view product details"
+        className="p-4 pl-2 cursor-pointer max-w-[240px] sm:max-w-[280px]"
+        title={`${product.title} — Click to view product details`}
       >
-        <div className="flex items-center gap-3 min-w-56">
+        <div className="flex items-center gap-3 w-full max-w-[240px] sm:max-w-[280px]">
           <button
             type="button"
             className="w-10 h-10 rounded-lg overflow-hidden bg-muted shrink-0 border border-border group-hover:border-primary/60 dark:group-hover:border-secondary/60 transition-colors text-left cursor-pointer"
@@ -92,10 +92,10 @@ export function ProductTableRow({
               className="w-full h-full object-cover"
             />
           </button>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <button
               type="button"
-              className="font-semibold text-foreground truncate block hover:text-primary dark:hover:text-secondary transition-colors text-xs text-left cursor-pointer"
+              className="font-semibold text-foreground truncate block w-full hover:text-primary dark:hover:text-secondary transition-colors text-xs text-left cursor-pointer"
             >
               {product.title}
             </button>
@@ -107,7 +107,10 @@ export function ProductTableRow({
       </td>
 
       {/* SKU */}
-      <td className="p-4 font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+      <td
+        className="p-4 font-mono text-[11px] text-muted-foreground whitespace-nowrap max-w-[170px] truncate"
+        title={defaultVariant?.sku || 'N/A'}
+      >
         {defaultVariant?.sku || 'N/A'}
       </td>
 
