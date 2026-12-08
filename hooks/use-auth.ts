@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+import { clearAdminCategoryExpandedState } from '@/lib/categories';
 import { User, LoginCredentials, RegisterCredentials, UpdateProfilePayload } from '@/types/auth';
 import {
   ADDRESSES_QUERY_KEY,
@@ -34,6 +35,7 @@ export function useLogin() {
       return response.data.data;
     },
     onSuccess: (user) => {
+      clearAdminCategoryExpandedState();
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ORDERS_QUERY_KEY });
@@ -51,6 +53,7 @@ export function useLogout() {
       await apiClient.post('/api/logout');
     },
     onSuccess: () => {
+      clearAdminCategoryExpandedState();
       queryClient.setQueryData(AUTH_QUERY_KEY, null);
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
       queryClient.removeQueries({ queryKey: ORDERS_QUERY_KEY });
@@ -70,6 +73,7 @@ export function useRegister() {
       return response.data.data;
     },
     onSuccess: (user) => {
+      clearAdminCategoryExpandedState();
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
       queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: ADMIN_QUERY_KEY });

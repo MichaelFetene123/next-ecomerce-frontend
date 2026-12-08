@@ -29,6 +29,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  getAdminCategoryExpandedState,
+  setAdminCategoryExpandedState,
+} from '@/lib/categories';
 import { getApiErrorMessage } from '@/lib/utils';
 import {
   ChevronDown,
@@ -269,7 +273,9 @@ export default function AdminCategoriesPage() {
   const [lockedParent, setLockedParent] = useState<AdminCategory | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<AdminCategory | null>(null);
   const [togglingId, setTogglingId] = useState<number | null>(null);
-  const [collapsedParents, setCollapsedParents] = useState<Record<number, boolean>>({});
+  const [expandedParents, setExpandedParents] = useState<Record<number, boolean>>(
+    getAdminCategoryExpandedState
+  );
 
   const { rootCategories, childrenByParentId } = useMemo(() => {
     const roots: AdminCategory[] = [];
@@ -289,10 +295,14 @@ export default function AdminCategoriesPage() {
   }, [categories]);
 
   const toggleExpand = (parentId: number) => {
-    setCollapsedParents((prev) => ({
-      ...prev,
-      [parentId]: !prev[parentId],
-    }));
+    setExpandedParents((prev) => {
+      const next = {
+        ...prev,
+        [parentId]: !prev[parentId],
+      };
+      setAdminCategoryExpandedState(next);
+      return next;
+    });
   };
 
   const openCreateRoot = () => {
@@ -404,7 +414,7 @@ export default function AdminCategoriesPage() {
               <tbody className="divide-y divide-border/60">
                 {rootCategories.map((root) => {
                   const children = childrenByParentId.get(root.id) ?? [];
-                  const isCollapsed = Boolean(collapsedParents[root.id]);
+                  const isCollapsed = !expandedParents[root.id];
 
                   return (
                     <React.Fragment key={root.id}>
@@ -471,9 +481,8 @@ export default function AdminCategoriesPage() {
                           >
                             <Badge
                               variant={root.is_active ? 'secondary' : 'outline'}
-                              className={`text-[10px] font-bold py-0 h-5 transition-opacity ${
-                                togglingId === root.id ? 'opacity-50' : 'hover:opacity-80'
-                              }`}
+                              className={`text-[10px] font-bold py-0 h-5 transition-opacity ${togglingId === root.id ? 'opacity-50' : 'hover:opacity-80'
+                                }`}
                             >
                               {root.is_active ? 'Active' : 'Hidden'}
                             </Badge>
@@ -568,40 +577,39 @@ export default function AdminCategoriesPage() {
                               >
                                 <Badge
                                   variant={sub.is_active ? 'secondary' : 'outline'}
-                                  className={`text-[10px] font-bold py-0 h-5 transition-opacity ${
-                                    togglingId === sub.id ? 'opacity-50' : 'hover:opacity-80'
-                                  }`}
+                                  className={`text-[10px] font-bold py-0 h-5 transition-opacity ${togglingId === sub.id ? 'opacity-50' : 'hover:opacity-80'
+                                    }`}
                                 >
                                   {sub.is_active ? 'Active' : 'Hidden'}
                                 </Badge>
                               </button>
                             </td>
 
-                              <td className="p-3.5 pr-12 text-right">
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger
-                                    render={
-                                      <Button variant="ghost" size="icon-sm" className="rounded-lg cursor-pointer">
-                                        <MoreVertical className="w-4 h-4" />
-                                      </Button>
-                                    }
-                                  />
-                                  <DropdownMenuContent align="end" className="text-xs">
-                                    <DropdownMenuItem
-                                      onClick={() => openEdit(sub)}
-                                      className="cursor-pointer"
-                                    >
-                                      Edit Subcategory
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() => setDeletingCategory(sub)}
-                                      className="cursor-pointer text-destructive focus:text-destructive"
-                                    >
-                                      Delete
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                              </td>
+                            <td className="p-3.5 pr-12 text-right">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger
+                                  render={
+                                    <Button variant="ghost" size="icon-sm" className="rounded-lg cursor-pointer">
+                                      <MoreVertical className="w-4 h-4" />
+                                    </Button>
+                                  }
+                                />
+                                <DropdownMenuContent align="end" className="text-xs">
+                                  <DropdownMenuItem
+                                    onClick={() => openEdit(sub)}
+                                    className="cursor-pointer"
+                                  >
+                                    Edit Subcategory
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onClick={() => setDeletingCategory(sub)}
+                                    className="cursor-pointer text-destructive focus:text-destructive"
+                                  >
+                                    Delete
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </td>
                           </tr>
                         ))}
                     </React.Fragment>

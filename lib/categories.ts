@@ -1,5 +1,47 @@
 import { Category } from '@/types/catalog';
 
+const ADMIN_CATEGORIES_EXPANDED_STORAGE_KEY = 'admin_categories_expanded_parents';
+
+export function getAdminCategoryExpandedState(): Record<number, boolean> {
+  if (typeof window === 'undefined') {
+    return {};
+  }
+  try {
+    const saved = window.sessionStorage.getItem(ADMIN_CATEGORIES_EXPANDED_STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed as Record<number, boolean>;
+      }
+    }
+  } catch {
+    // Ignore storage errors in restricted browsing contexts
+  }
+  return {};
+}
+
+export function setAdminCategoryExpandedState(state: Record<number, boolean>): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.sessionStorage.setItem(ADMIN_CATEGORIES_EXPANDED_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors in restricted browsing contexts
+  }
+}
+
+export function clearAdminCategoryExpandedState(): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    window.sessionStorage.removeItem(ADMIN_CATEGORIES_EXPANDED_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors in restricted browsing contexts
+  }
+}
+
 export interface FlattenedCategoryOption {
   id: number;
   label: string;
