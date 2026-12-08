@@ -65,6 +65,13 @@ export const Footer: React.FC = () => {
               Curated luxury beauty, radiant botanical skincare, signature perfumes, and women&apos;s intimate essentials with seamless digital checkout.
             </p>
 
+            <p className="text-xs text-white/75">
+              Mehal Ketema, Sikela 04, Arba Minch, Ethiopia &bull;{' '}
+              <a href="tel:+251942080414" className="hover:text-secondary transition-colors">
+                +251 94 208 0414
+              </a>
+            </p>
+
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               {/* Trust Badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 text-white/90 text-xs font-medium border border-white/15">
