@@ -5,18 +5,18 @@ import { ProductCatalogSkeleton } from '@/components/skeletons/product-catalog-s
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 export const metadata: Metadata = {
-  title: 'Shop Cosmetics, Skincare & Perfumes in Arba Minch',
+  title: 'Shop Skincare, Perfumes & Beauty Catalog',
   description:
-  'Browse luxury cosmetics, botanical skincare, signature perfumes, and beauty essentials from Wende Cosmetics in Arba Minch, Ethiopia.',
+    'Explore the full Wende Cosmetics catalog: botanical skincare, signature perfumes, body care, and everyday beauty essentials.',
   alternates: {
     canonical: '/products',
   },
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/products`,
-    title: `Shop Cosmetics, Skincare & Perfumes in Arba Minch | ${SITE_NAME}`,
+    title: `Shop Skincare, Perfumes & Beauty Catalog | ${SITE_NAME}`,
     description:
-    'Browse luxury cosmetics, botanical skincare, signature perfumes, and beauty essentials from Wende Cosmetics in Arba Minch, Ethiopia.',
+      'Explore the full Wende Cosmetics catalog: botanical skincare, signature perfumes, body care, and everyday beauty essentials.',
   },
 };
 
