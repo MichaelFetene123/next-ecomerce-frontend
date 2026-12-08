@@ -5,8 +5,12 @@ import { AdminShell } from '@/components/admin/layout/admin-shell';
 import { AdminPageSkeleton } from '@/components/skeletons/admin/admin-page-skeleton';
 
 export const metadata: Metadata = {
-  title: 'Admin Dashboard | Wende Cosmetics',
+  title: 'Admin Dashboard',
   description: 'Administrative console for Wende Cosmetics inventory, orders, and catalog.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function AdminLayout({

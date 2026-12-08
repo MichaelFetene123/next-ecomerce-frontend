@@ -14,9 +14,12 @@ import {
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'About Us | Wende Cosmetics - Luxury Beauty & Essentials',
+  title: 'About Us',
   description:
     'Discover the story behind Wende Cosmetics. Clean botanical skincare, signature perfumes, cloud-comfort bras, and nourishing body care powered by seamless checkout.',
+  alternates: {
+    canonical: '/about',
+  },
 };
 
 const TelegramIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (

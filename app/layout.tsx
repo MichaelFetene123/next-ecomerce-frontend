@@ -2,10 +2,47 @@ import type { Metadata } from "next";
 import "@/app/globals.css";
 import { Providers } from "@/components/providers";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import {
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+  DEFAULT_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Wende Cosmetics - Pure Botanical Beauty & Luxury Essentials",
-  description: "Curated luxury cosmetics, clean botanical skincare, signature perfumes, and nourishing essentials.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} - Pure Botanical Beauty & Luxury Essentials`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: DEFAULT_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    url: SITE_URL,
+    title: `${SITE_NAME} — Pure Botanical Beauty & Luxury Essentials`,
+    description: DEFAULT_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} — Pure Botanical Beauty & Luxury Essentials`,
+    description: DEFAULT_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 export default function RootLayout({
@@ -13,6 +50,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const organizationJsonLd = buildOrganizationJsonLd();
+  const webSiteJsonLd = buildWebSiteJsonLd();
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head suppressHydrationWarning />
@@ -20,6 +60,14 @@ export default function RootLayout({
         className="min-h-screen bg-background text-foreground antialiased"
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
+        />
         <Providers>
           {children}
           <CartDrawer />
