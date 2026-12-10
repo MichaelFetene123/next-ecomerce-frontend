@@ -11,6 +11,7 @@ import { Separator } from '@/components/ui/separator';
 import { AuthGuard } from '@/components/auth/auth-guard';
 import { BackButton } from '@/components/ui/back-button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { BrandLogo } from '@/components/ui/brand-logo';
 
 const navItems = [
   { name: 'Profile', href: '/account', icon: User, exact: true },
@@ -54,9 +55,7 @@ export default function AccountLayout({
                 href="/"
                 className="font-bold text-lg sm:text-xl tracking-tight text-primary-foreground flex items-center gap-2 hover:opacity-90 transition-opacity shrink-0"
               >
-                <span className="w-8 h-8 rounded-lg bg-secondary text-secondary-foreground flex items-center justify-center font-black text-base shrink-0 shadow-xs">
-                  W
-                </span>
+                <BrandLogo className="w-8 h-8 sm:w-8 sm:h-8" />
                 Wende Cosmetics
               </Link>
               <Separator orientation="vertical" className="hidden sm:block h-4 bg-primary-foreground/20 center" />

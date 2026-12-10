@@ -4,6 +4,7 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShieldCheck, Lock } from 'lucide-react';
+import { BrandLogo } from '@/components/ui/brand-logo';
 
 const TelegramIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
   <svg
@@ -53,9 +54,7 @@ export const Footer: React.FC = () => {
               href="/"
               className="flex items-center gap-2.5 font-extrabold text-xl sm:text-2xl tracking-tight text-white hover:opacity-90 transition-opacity group"
             >
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-secondary text-secondary-foreground flex items-center justify-center font-black text-sm sm:text-base group-hover:scale-105 transition-transform shadow-xs">
-                W
-              </div>
+              <BrandLogo className="group-hover:scale-105 transition-transform" />
               <span className="font-heading">
                 Wende <span className="font-light text-secondary">Cosmetics</span>
               </span>
